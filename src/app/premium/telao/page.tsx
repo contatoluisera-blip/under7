@@ -104,7 +104,7 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
       <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 120, damping: 20 }}
         className="papel granulado relative flex flex-col gap-[2.4vh] overflow-hidden px-[3vw] pb-[4vh] pt-[6vh] text-tinta">
         <Spray className="absolute -left-[3vw] top-[46vh] w-[22vw] opacity-60" />
-        <Escorrido atraso={.5} className="absolute left-0 top-0 h-[30vh] w-[10vw]" />
+        <Escorrido variante={9} atraso={.5} className="absolute left-0 top-0 h-[30vh] w-[10vw]" />
         <Pendurado className="absolute right-[1.6vw] top-0 w-[10.5vw]" cabo="h-[56vh]" atraso={.9} />
         <LogoPremium atraso={.3} className="relative ml-[1.6vw] self-start text-[min(4.4vw,8vh)]" />
         <div className="relative mt-[1vh] flex items-center gap-[1.2vw]">
@@ -137,8 +137,8 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
             <p className="text-[1.6vw] text-cinza">Aponte a câmera do celular para o QR Code</p>
           </motion.div>
         )}
-        <Escorrido atraso={1.2} cor="#f37f9c" className="absolute left-0 top-0 z-30 h-[34vh] w-[16vw]" />
-        <Escorrido atraso={1.6} cor="#f6f2ef" className="absolute right-[12vw] top-0 z-30 h-[18vh] w-[8vw] opacity-90" />
+        <Escorrido variante={12} atraso={1.2} cor="#f37f9c" className="absolute left-0 top-0 z-30 h-[34vh] w-[16vw]" />
+        <Escorrido variante={15} atraso={1.6} cor="#f6f2ef" className="absolute right-[12vw] top-0 z-30 h-[18vh] w-[8vw] opacity-90" />
         <div className="absolute inset-x-0 bottom-0 z-20 -rotate-1 bg-rosa py-[.8vh] text-[1.8vw] text-tinta shadow-[0_-.5vw_1.2vw_rgba(0,0,0,.45)]">
           <Faixa texto="Under7 Premium" />
         </div>
@@ -222,8 +222,8 @@ function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
       <Holofote />
       <Spray className="absolute -left-[6vw] bottom-[-8vh] w-[30vw] opacity-35" />
       <Spray className="absolute -right-[5vw] top-[10vh] w-[22vw] opacity-25" cor="#f37f9c" />
-      <Escorrido atraso={.4} cor="#f37f9c" className="absolute left-[3vw] top-0 z-30 h-[30vh] w-[14vw]" />
-      <Escorrido atraso={.8} cor="#f6f2ef" className="absolute right-[6vw] top-0 z-30 h-[20vh] w-[9vw] opacity-90" />
+      <Escorrido variante={18} atraso={.4} cor="#f37f9c" className="absolute left-[3vw] top-0 z-30 h-[30vh] w-[14vw]" />
+      <Escorrido variante={21} atraso={.8} cor="#f6f2ef" className="absolute right-[6vw] top-0 z-30 h-[20vh] w-[9vw] opacity-90" />
       <div className="vinheta granulado pointer-events-none absolute inset-0 z-40" />
       <AnimatePresence mode="wait">
         <motion.div key={i} className="absolute inset-0 grid place-items-center p-[4vw]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .4 } }}>
@@ -330,7 +330,7 @@ function Fecho({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
 function Pausa({ cfg }: { cfg: ConfigTelao }) {
   return (
     <motion.section className="papel granulado absolute inset-0 grid place-items-center overflow-hidden text-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <Escorrido atraso={.3} className="absolute left-0 top-0 h-[55vh] w-[22vw]" />
+      <Escorrido variante={24} atraso={.3} className="absolute left-0 top-0 h-[55vh] w-[22vw]" />
       <div className="absolute -right-[11vw] -top-[4vh] w-[34vw] animate-flutuar"><GloboDisco className="w-full drop-shadow-[0_2vw_3vw_rgba(0,0,0,.35)]" /></div>
       <Brilho className="absolute left-[30%] top-[14%] w-[2vw]" />
       <Brilho className="absolute right-[34%] bottom-[24%] w-[1.6vw]" atraso={1} cor="#e8242f" />

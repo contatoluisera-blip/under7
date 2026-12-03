@@ -165,7 +165,7 @@ function Abertura({ onComecar }: { onComecar: () => void }) {
       {/* cortina de entrada */}
       <motion.div className="absolute inset-0 z-40 bg-tinta" initial={{ y: 0 }} animate={{ y: "-100%" }} transition={{ duration: .8, ease: [.7, 0, .3, 1], delay: .15 }} />
 
-      <Escorrido atraso={.7} className="absolute left-0 top-0 z-10 h-[46%] w-[34%]" />
+      <Escorrido variante={6} atraso={.7} className="absolute left-0 top-0 z-10 h-[46%] w-[34%]" />
       <motion.div className="absolute -right-[30%] top-[27%] z-10 w-[70%]" initial={{ x: 120, rotate: 30, opacity: 0 }} animate={{ x: 0, rotate: 0, opacity: 1 }} transition={{ delay: 1.1, type: "spring", stiffness: 70, damping: 14 }}>
         <div className="animate-flutuar">
           <GloboDisco className="w-full drop-shadow-[0_20px_30px_rgba(0,0,0,.35)]" />

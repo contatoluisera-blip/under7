@@ -30,6 +30,7 @@
 @keyframes flutuar { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 6deg)); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes brilhar { 0%, 100% { opacity: .15; transform: scale(.5) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@keyframes passada { 0%, 55% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
 @keyframes reflexo { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 
 :root { color-scheme: dark; }
@@ -58,6 +59,12 @@ body { -webkit-font-smoothing: antialiased; font-family: var(--font-sans); }
     filter: drop-shadow(0 1px 0 rgba(0,0,0,.6));
   }
   .cromado-anima { animation: reflexo 5s linear infinite; }
+  /* faixa de luz atravessando a logo prata de tempos em tempos */
+  .brilho-passando {
+    background: linear-gradient(105deg, transparent 0%, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%, transparent 100%);
+    background-size: 300% 100%;
+    animation: passada 6s ease-in-out infinite;
+  }
   /* metal cromado como fundo (para letreiros recortados por máscara) */
   .metal {
     background: linear-gradient(100deg, #8d8d94 0%, #f4f4f6 18%, #a9a9b0 30%, #ffffff 42%, #9d9da4 55%, #e9e9ed 70%, #7f7f86 85%, #d6d6dc 100%);

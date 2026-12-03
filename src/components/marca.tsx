@@ -6,10 +6,22 @@ import clsx from "clsx";
 
 export { GloboDisco } from "./globo-disco";
 
+/** Logo prata (convertida da versão dourada oficial) recortada por linha, com reflexo de luz passando. */
+function Prata({ src, proporcao, className, atraso = 0, duracao = .9 }: { src: string; proporcao: string; className?: string; atraso?: number; duracao?: number }) {
+  const mascara = { WebkitMaskImage: `url(${src})`, maskImage: `url(${src})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" };
+  return (
+    <motion.div className={clsx("relative", className)} style={{ aspectRatio: proporcao }}
+      initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }} transition={{ delay: atraso, duration: duracao, ease: [.6, 0, .2, 1] }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="absolute inset-0 size-full drop-shadow-[0_.02em_.01em_rgba(0,0,0,.7)]" draggable={false} />
+      <div className="brilho-passando absolute inset-0 mix-blend-screen" style={mascara} />
+    </motion.div>
+  );
+}
+
 /**
- * Letreiro "UNDER7 PREMIUM": caixa preta rasgada e inclinada, com o UNDER7 da logo da escola
- * (public/marca/under7-letreiro.png) em prata cromada e o PREMIUM desenhado no mesmo traço da logo:
- * linha única, pontas arredondadas, verticais cheias e diagonais longas.
+ * Letreiro "UNDER7 PREMIUM": caixa preta rasgada e inclinada com a logo oficial em prata
+ * (public/marca/prata-under7.png e prata-premium.png) e explosões rosa nos cantos.
  * O tamanho vem do font-size do className (tudo em em).
  */
 export function LogoPremium({ className, atraso = 0 }: { className?: string; atraso?: number }) {
@@ -22,14 +34,9 @@ export function LogoPremium({ className, atraso = 0 }: { className?: string; atr
       role="img"
       aria-label="Under7 Premium"
     >
-      <div className="rasgado granulado relative grid justify-items-center gap-[.2em] bg-tinta px-[.36em] pb-[.3em] pt-[.28em]">
-        {/* UNDER7 da logo: aparece da esquerda para a direita, como uma pichação sendo feita */}
-        <motion.div className="relative h-[1.3em] aspect-[627/236] drop-shadow-[0_.03em_0_rgba(0,0,0,.6)]"
-          initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }}
-          transition={{ delay: atraso + .3, duration: .9, ease: [.6, 0, .2, 1] }}>
-          <div className="metal absolute inset-0" style={{ WebkitMaskImage: "url(/marca/under7-letreiro.png)", maskImage: "url(/marca/under7-letreiro.png)", WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }} />
-        </motion.div>
-        <PremiumTraco className="h-[.5em] w-[3.45em]" atraso={atraso + 1} />
+      <div className="rasgado granulado relative grid gap-[.2em] bg-tinta px-[.34em] pb-[.3em] pt-[.28em]">
+        <Prata src="/marca/prata-under7.png" proporcao="806 / 260" className="w-[3.4em]" atraso={atraso + .3} />
+        <Prata src="/marca/prata-premium.png" proporcao="806 / 123" className="w-[3.4em]" atraso={atraso + .9} duracao={.7} />
       </div>
       <motion.div className="absolute -left-[.42em] top-[.18em] w-[.78em]" initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: atraso + .9, type: "spring", stiffness: 260, damping: 12 }}>
         <Explosao className="w-full" />
@@ -41,45 +48,12 @@ export function LogoPremium({ className, atraso = 0 }: { className?: string; atr
   );
 }
 
-/* Letras do PREMIUM no traço da logo (altura 100, traço 9, pontas redondas). Cada item: [largura, caminho]. */
-const LETRAS_PREMIUM: [number, string][] = [
-  [32, "M0 100V0H30L0 48"],                          // P: haste, topo reto e bojo triangular (como o D da logo)
-  [38, "M0 100V0H30L0 48M10 40L38 100"],              // R: mesmo bojo + perna em diagonal longa
-  [34, "M34 6L0 0V100L34 94M0 50L26 44"],             // E: barras levemente inclinadas
-  [44, "M0 100V0L22 72L44 0V100"],                    // M: diagonais que se encontram embaixo (como o N da logo)
-  [0, "M0 0V100"],                                    // I
-  [34, "M0 0V100H34V0"],                              // U: base reta (como o D da logo)
-  [44, "M0 100V0L22 72L44 0V100"],                    // M
-];
-
-export function PremiumTraco({ className, atraso = 0 }: { className?: string; atraso?: number }) {
-  const id = useId().replace(/:/g, "");
-  const total = 760, folga = (total - LETRAS_PREMIUM.reduce((a, [w]) => a + w, 0)) / (LETRAS_PREMIUM.length - 1);
-  let x = 0;
-  const posicoes = LETRAS_PREMIUM.map(([w]) => { const p = x; x += w + folga; return p; });
-  return (
-    <svg viewBox="-6 -6 772 112" preserveAspectRatio="xMidYMid meet" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={`m${id}`} x1="0" y1="0" x2="380" y2="60" gradientUnits="userSpaceOnUse" spreadMethod="reflect">
-          <stop offset="0" stopColor="#8d8d94" /><stop offset=".25" stopColor="#f4f4f6" /><stop offset=".45" stopColor="#a9a9b0" />
-          <stop offset=".6" stopColor="#ffffff" /><stop offset=".8" stopColor="#9d9da4" /><stop offset="1" stopColor="#e2e2e8" />
-          <animateTransform attributeName="gradientTransform" type="translate" values="0 0; 760 0" dur="5s" repeatCount="indefinite" />
-        </linearGradient>
-      </defs>
-      {LETRAS_PREMIUM.map(([, d], i) => (
-        <motion.path key={i} d={d} transform={`translate(${posicoes[i].toFixed(1)} 0)`} fill="none" stroke={`url(#m${id})`} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: atraso + i * .12, duration: .5, ease: "easeOut" }} />
-      ))}
-    </svg>
-  );
-}
-
-/** Versão pequena do letreiro (cabeçalhos): UNDER7 da logo e PREMIUM no mesmo traço, lado a lado. */
+/** Versão pequena do letreiro (cabeçalhos): a logo prata inteira, em duas linhas. */
 export function MarcaMini({ className }: { className?: string }) {
   return (
-    <span className={clsx("inline-flex items-end gap-[.35em]", className)} role="img" aria-label="Under7 Premium">
-      <span className="metal inline-block h-[1.3em] aspect-[627/236]" style={{ WebkitMaskImage: "url(/marca/under7-letreiro.png)", maskImage: "url(/marca/under7-letreiro.png)", WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }} />
-      <PremiumTraco className="mb-[.05em] h-[.62em] w-[4.3em]" />
+    <span className={clsx("inline-block", className)} role="img" aria-label="Under7 Premium">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marca/under7-premium-prata.png" alt="" className="block h-[2.2em] w-auto" draggable={false} />
     </span>
   );
 }
@@ -128,17 +102,87 @@ export function Brilho({ className, atraso = 0, cor = "#ffffff" }: { className?:
   );
 }
 
-/** Tinta preta escorrendo do topo. */
-export function Escorrido({ className, atraso = 0, cor = "#0d0c0e" }: { className?: string; atraso?: number; cor?: string }) {
-  const gotas = [[8, 120], [22, 60], [34, 190], [47, 90], [60, 150], [74, 70], [86, 210]];
+/* ---------- tinta escorrendo ---------- */
+
+function sorteador(semente: number) {
+  let s = (semente * 9973 + 7) % 2147483647 || 1;
+  return () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+}
+
+/** Gera um padrão de tinta: faixa irregular no topo, gotas de largura e comprimento variados com pingo na ponta, respingos. */
+function gerarTinta(variante: number) {
+  const r = sorteador(variante);
+  const f = (n: number) => n.toFixed(1);
+  // faixa do topo com borda ondulada e irregular
+  const pts: [number, number][] = [];
+  const bojo = 30 + r() * 140, bojoL = 25 + r() * 35;
+  for (let x = 0; x <= 200; x += 6) pts.push([x, 20 + r() * 18 + Math.sin(x / 17 + variante) * 7 + Math.max(0, 1 - Math.abs(x - bojo) / bojoL) * 26]);
+  const yTopo = (x: number) => { const i = Math.min(pts.length - 2, Math.floor(x / 6)); const t = (x - pts[i][0]) / 6; return pts[i][1] * (1 - t) + pts[i + 1][1] * t; };
+  let faixa = "M0 0H200";
+  for (let i = pts.length - 1; i >= 0; i--) faixa += `L${f(pts[i][0])} ${f(pts[i][1])}`;
+  faixa += "Z";
+
+  const gotas: { d: string; cx: number; cy: number; rr: number; x: number; y0: number; atraso: number }[] = [];
+  const n = 6 + Math.floor(r() * 5);
+  for (let k = 0; k < n; k++) {
+    const x = 8 + r() * 184, grossa = r() < .3;
+    const w2 = (grossa ? 4 + r() * 4 : 1.6 + r() * 2.6);
+    const y0 = yTopo(x) - 3, fim = y0 + 18 + Math.pow(r(), 1.5) * (grossa ? 330 : 260);
+    const pesc = w2 * (0.55 + r() * 0.3), ond = (r() - .5) * w2 * 1.4, h = fim - y0;
+    const d = `M${f(x - w2 * 1.9)} ${f(y0)}Q${f(x - w2)} ${f(y0 + 2)} ${f(x - w2)} ${f(y0 + 9)}` +
+      `C${f(x - w2)} ${f(y0 + h * .35)} ${f(x - pesc + ond)} ${f(y0 + h * .7)} ${f(x - pesc + ond * .5)} ${f(fim)}` +
+      `L${f(x + pesc + ond * .5)} ${f(fim)}` +
+      `C${f(x + pesc + ond)} ${f(y0 + h * .7)} ${f(x + w2)} ${f(y0 + h * .35)} ${f(x + w2)} ${f(y0 + 9)}` +
+      `Q${f(x + w2)} ${f(y0 + 2)} ${f(x + w2 * 1.9)} ${f(y0)}Z`;
+    gotas.push({ d, cx: x + ond * .5, cy: fim, rr: pesc * (1.25 + r() * .35), x, y0, atraso: r() * .6 });
+  }
+  const respingos = Array.from({ length: 8 + Math.floor(r() * 10) }, () => {
+    const x = r() * 200;
+    return { cx: x, cy: yTopo(x) + 6 + Math.pow(r(), 2) * 70, rr: .6 + Math.pow(r(), 2) * 3.2 };
+  });
+  return { faixa, gotas, respingos };
+}
+
+/**
+ * Tinta escorrendo do topo, com textura: borda irregular, gotas com pingo na ponta, respingos,
+ * granulado e brilho de tinta molhada. Cada `variante` gera um padrão diferente.
+ */
+export function Escorrido({ className, atraso = 0, cor = "#0d0c0e", variante = 1 }: { className?: string; atraso?: number; cor?: string; variante?: number }) {
+  const id = useId().replace(/:/g, "");
+  const { faixa, gotas, respingos } = gerarTinta(variante);
+  // granulado: pontinhos claros na tinta escura, escuros e suaves na tinta clara
+  const hex = cor.replace("#", ""), lum = (parseInt(hex.slice(0, 2), 16) * .3 + parseInt(hex.slice(2, 4), 16) * .59 + parseInt(hex.slice(4, 6), 16) * .11) / 255;
+  const grao = lum < .4 ? "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.6 .55" : "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 .32";
   return (
-    <svg viewBox="0 0 100 240" preserveAspectRatio="none" className={className} aria-hidden>
-      <path d="M0 0h100v18c-8 6-14-2-22 4s-14 0-22 5-16-3-24 2S16 24 0 28Z" fill={cor} />
-      {gotas.map(([x, h], i) => (
-        <motion.path key={i} d={`M${x - 2.4} 14v${h}a2.4 2.4 0 0 0 4.8 0V14Z`} fill={cor}
-          initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} style={{ transformOrigin: "top" }}
-          transition={{ delay: atraso + i * .08, duration: 1.4, ease: [.3, 0, .2, 1] }} />
-      ))}
+    <svg viewBox="0 0 200 400" preserveAspectRatio="none" className={className} aria-hidden>
+      <defs>
+        <filter id={`t${id}`} x="-10%" y="-5%" width="120%" height="110%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".05 .015" numOctaves="3" seed={variante} result="onda" />
+          <feDisplacementMap in="SourceGraphic" in2="onda" scale="5" xChannelSelector="R" yChannelSelector="G" result="tinta" />
+          <feGaussianBlur in="tinta" stdDeviation="2.2" result="relevo" />
+          <feSpecularLighting in="relevo" surfaceScale="3.5" specularConstant=".55" specularExponent="20" lightingColor="#ffffff" result="luz">
+            <fePointLight x="-40" y="-80" z="160" />
+          </feSpecularLighting>
+          <feComposite in="luz" in2="tinta" operator="in" result="brilho" />
+          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed={variante + 5} result="ruido" />
+          <feColorMatrix in="ruido" type="matrix" values={grao} result="grao" />
+          <feComposite in="grao" in2="tinta" operator="in" result="graoNaTinta" />
+          <feMerge><feMergeNode in="tinta" /><feMergeNode in="graoNaTinta" /><feMergeNode in="brilho" /></feMerge>
+        </filter>
+      </defs>
+      <g filter={`url(#t${id})`} fill={cor}>
+        <path d={faixa} />
+        {gotas.map((g, i) => (
+          <motion.g key={i} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} style={{ transformOrigin: `${g.x}px ${g.y0}px` }}
+            transition={{ delay: atraso + g.atraso, duration: 1.6 + g.atraso, ease: [.3, 0, .2, 1] }}>
+            <path d={g.d} />
+            <circle cx={g.cx.toFixed(1)} cy={g.cy.toFixed(1)} r={g.rr.toFixed(2)} />
+          </motion.g>
+        ))}
+        {respingos.map((p, i) => (
+          <motion.circle key={i} cx={p.cx.toFixed(1)} cy={p.cy.toFixed(1)} r={p.rr.toFixed(2)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: atraso + .2 + i * .03 }} />
+        ))}
+      </g>
     </svg>
   );
 }
