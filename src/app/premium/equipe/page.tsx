@@ -143,7 +143,7 @@ function Textos({ cfg, onSalvar }: { cfg: ConfigTelao; onSalvar: (p: Partial<Con
   return (
     <div className="rounded-2xl bg-tinta/10">
       <button onClick={() => setAberto(!aberto)} className="flex min-h-12 w-full items-center justify-between px-4 text-sm font-extrabold">
-        Textos do telão <span>{aberto ? "–" : "+"}</span>
+        Textos e ajustes do telão <span>{aberto ? "–" : "+"}</span>
       </button>
       <AnimatePresence initial={false}>
         {aberto && (
@@ -153,8 +153,17 @@ function Textos({ cfg, onSalvar }: { cfg: ConfigTelao; onSalvar: (p: Partial<Con
               {campo("chamada", "Chamada ao lado do QR Code", 90)}
               {campo("dedicatoria", "Dedicatória final", 280, true)}
               {campo("assinatura", "Assinatura", 50)}
-              <button onClick={() => { onSalvar({ titulo: t.titulo.trim(), chamada: t.chamada.trim(), dedicatoria: t.dedicatoria.trim(), assinatura: t.assinatura.trim() }); setSalvo(true); setTimeout(() => setSalvo(false), 1500); }}
-                className="min-h-12 rounded-full bg-tinta font-extrabold text-off">{salvo ? "Salvo" : "Salvar textos"}</button>
+              <label className="grid gap-1 text-sm font-bold">
+                Fotos por tela no final
+                <span className="flex items-center gap-3">
+                  <input type="number" inputMode="numeric" min={4} max={150} value={t.fotosPorTela ?? 40}
+                    onChange={(e) => setT({ ...t, fotosPorTela: Number(e.target.value) })}
+                    className="min-h-11 w-24 rounded-xl bg-white px-3 text-base font-normal outline-none focus:ring-2 focus:ring-tinta" />
+                  <span className="text-xs font-semibold opacity-75">Passando disso, o final divide as fotos em telas iguais que se revezam.</span>
+                </span>
+              </label>
+              <button onClick={() => { onSalvar({ titulo: t.titulo.trim(), chamada: t.chamada.trim(), dedicatoria: t.dedicatoria.trim(), assinatura: t.assinatura.trim(), fotosPorTela: Math.min(150, Math.max(4, Math.round(Number(t.fotosPorTela) || 40))) }); setSalvo(true); setTimeout(() => setSalvo(false), 1500); }}
+                className="min-h-12 rounded-full bg-tinta font-extrabold text-off">{salvo ? "Salvo" : "Salvar"}</button>
             </div>
           </motion.div>
         )}

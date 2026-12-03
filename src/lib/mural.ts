@@ -30,6 +30,7 @@ export interface ConfigTelao {
   chamada: string;
   dedicatoria: string;
   assinatura: string;
+  fotosPorTela: number;   // limite de fotos em cada tela da colagem final
 }
 
 export const CONFIG_PADRAO: ConfigTelao = {
@@ -39,6 +40,7 @@ export const CONFIG_PADRAO: ConfigTelao = {
   chamada: "Tire uma selfie e conte quem você veio assistir",
   dedicatoria: "Para cada dançarino que transformou ensaio em palco, e para cada família que veio aplaudir: esta noite é de vocês.",
   assinatura: "Under7 Escola de Artes",
+  fotosPorTela: 40,
 };
 
 export type NovaFoto = Pick<Foto, "foto" | "autor" | "para" | "mensagem">;

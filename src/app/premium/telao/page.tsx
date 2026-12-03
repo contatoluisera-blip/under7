@@ -180,54 +180,47 @@ const entra = { o: { opacity: 0, y: 24 }, v: { opacity: 1, y: 0, transition: { t
 
 /* ====================== FINAL ====================== */
 
-const DESTAQUE_MS = 6000; // tempo de cada grupo de recados em destaque
-const PAUSA_MS = 2600;    // colagem inteira à vista entre um grupo e outro
-const POR_GRUPO = 3;
+const TELA_MS = 12000; // tempo de cada tela da colagem quando as fotos não cabem numa só
 
 function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
   const [fase, setFase] = useState<"abre" | "colagem">("abre");
   const [rodada, setRodada] = useState(0); // R recomeça a abertura
-  const [grupo, setGrupo] = useState(0);
-  const [mostrando, setMostrando] = useState(false);
+  const [pagina, setPagina] = useState(0);
   const [pausado, setPausado] = useState(false);
-  const [espera, setEspera] = useState(0);
 
-  // recados com mensagem primeiro: é o que as famílias mais querem ver
-  const fila = useMemo(() => [...fotos.filter((f) => f.mensagem), ...fotos.filter((f) => !f.mensagem)], [fotos]);
-  const totalGrupos = Math.max(1, Math.ceil(fila.length / POR_GRUPO));
-  const destaques = fila.slice((grupo % totalGrupos) * POR_GRUPO, (grupo % totalGrupos) * POR_GRUPO + POR_GRUPO);
+  // divide as fotos em telas iguais: 300 fotos com limite 40 → 8 telas de 37 ou 38
+  const limite = Math.min(150, Math.max(4, Number(cfg.fotosPorTela) || 40));
+  const telas = Math.max(1, Math.ceil(fotos.length / limite));
+  const porTela = Math.ceil(fotos.length / telas);
+  const atual = pagina % telas;
+  const daTela = fotos.slice(atual * porTela, atual * porTela + porTela);
 
   useEffect(() => {
-    setFase("abre"); setGrupo(0); setMostrando(false);
+    setFase("abre"); setPagina(0);
     const t = setTimeout(() => setFase("colagem"), 4800);
     return () => clearTimeout(t);
   }, [rodada]);
 
-  // ciclo: colagem inteira → grupo em destaque → colagem inteira → próximo grupo.
-  // Fotos chegando não reiniciam o relógio (lidas por ref), senão os destaques nunca apareceriam.
-  const qtd = useRef({ fila: 0, grupos: 1 });
-  qtd.current = { fila: fila.length, grupos: totalGrupos };
+  // troca de tela sozinha; fotos chegando não reiniciam o relógio
+  const qtdTelas = useRef(telas);
+  qtdTelas.current = telas;
   useEffect(() => {
     if (fase !== "colagem" || pausado) return;
-    const t = setTimeout(() => {
-      if (!qtd.current.fila) { setEspera((x) => x + 1); return; } // ainda sem fotos: tenta de novo
-      if (mostrando) { setMostrando(false); setGrupo((g) => (g + 1) % qtd.current.grupos); }
-      else setMostrando(true);
-    }, mostrando ? DESTAQUE_MS : grupo === 0 ? 4200 : PAUSA_MS);
-    return () => clearTimeout(t);
-  }, [fase, pausado, mostrando, grupo, espera]);
+    const t = setInterval(() => { if (qtdTelas.current > 1) setPagina((p) => (p + 1) % qtdTelas.current); }, TELA_MS);
+    return () => clearInterval(t);
+  }, [fase, pausado]);
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if (k === " ") { e.preventDefault(); setPausado((p) => !p); }
-      if (k === "arrowright") { setGrupo((g) => (g + 1) % totalGrupos); setMostrando(true); }
-      if (k === "arrowleft") { setGrupo((g) => (g - 1 + totalGrupos) % totalGrupos); setMostrando(true); }
+      if (k === "arrowright") setPagina((p) => (p + 1) % qtdTelas.current);
+      if (k === "arrowleft") setPagina((p) => (p - 1 + qtdTelas.current) % qtdTelas.current);
       if (k === "r") setRodada((r) => r + 1);
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [totalGrupos]);
+  }, []);
 
   return (
     <motion.section className="absolute inset-0 overflow-hidden bg-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -246,17 +239,19 @@ function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
 
       {fase === "colagem" && (
         <>
-          <div className="absolute inset-x-[2vw] top-[3vh] bottom-[19vh]">
-            <Colagem fotos={fotos} apagada={mostrando} />
-          </div>
           <AnimatePresence mode="wait">
-            {mostrando && destaques.length > 0 && (
-              <motion.div key={`g${grupo}`} className="absolute inset-x-0 top-0 bottom-[17vh] z-20 flex items-center justify-center gap-[3vw] [perspective:120vw]"
-                exit={{ opacity: 0, transition: { duration: .45 } }}>
-                {destaques.map((f, k) => <CartaoRecado key={f.id} f={f} k={k} total={destaques.length} />)}
-              </motion.div>
-            )}
+            <motion.div key={`tela${atual}`} className="absolute inset-x-[2vw] top-[3vh] bottom-[19vh]"
+              exit={{ opacity: 0, scale: .96, filter: "blur(6px)", transition: { duration: .5 } }}>
+              <Colagem fotos={daTela} />
+            </motion.div>
           </AnimatePresence>
+          {telas > 1 && (
+            <div className="absolute bottom-[16.5vh] right-[3vw] z-30 flex items-center gap-[.5vw]">
+              {Array.from({ length: telas }, (_, k) => (
+                <span key={k} className={`h-[.55vw] rounded-full transition-all duration-500 ${k === atual ? "w-[2vw] bg-rosa" : "w-[.55vw] bg-off/35"}`} />
+              ))}
+            </div>
+          )}
           <Dedicatoria cfg={cfg} />
         </>
       )}
@@ -308,7 +303,7 @@ function acaso(id: string, sal: number) {
  * cada foto com deslocamento, inclinação e camada próprios, fita e adesivos aqui e ali.
  * Fotos grandes o bastante mostram "Para fulano" e o recado embaixo.
  */
-function Colagem({ fotos, apagada }: { fotos: Foto[]; apagada: boolean }) {
+function Colagem({ fotos }: { fotos: Foto[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -332,18 +327,18 @@ function Colagem({ fotos, apagada }: { fotos: Foto[]; apagada: boolean }) {
     }
     const { cols, rows } = melhor;
     const cw = W / cols, ch = H / rows;
-    const larg = Math.min(melhor.t * (n < 6 ? .82 : 1.06), 380);
+    const larg = Math.min(melhor.t * (n < 6 ? .82 : .93), 380);
     const atrasoBase = Math.min(.05, 3.2 / n);
     return fotos.map((f, k) => {
       const r = Math.floor(k / cols), c = k % cols;
       const naLinha = r === rows - 1 ? n - r * cols : cols;
       const sobra = (cols - naLinha) * cw / 2;
-      const desencontro = n > 6 && r % 2 ? cw * .18 : 0;
-      const x = sobra + c * cw + cw / 2 + desencontro + (acaso(f.id, 1) - .5) * cw * .22;
-      const y = r * ch + ch / 2 + (acaso(f.id, 2) - .5) * ch * .18;
+      const desencontro = n > 6 && r % 2 ? cw * .12 : 0;
+      const x = sobra + c * cw + cw / 2 + desencontro + (acaso(f.id, 1) - .5) * cw * .14;
+      const y = r * ch + ch / 2 + (acaso(f.id, 2) - .5) * ch * .1;
       return {
         f, x, y, larg,
-        giro: (acaso(f.id, 3) - .5) * 12,
+        giro: (acaso(f.id, 3) - .5) * 9,
         camada: Math.floor(acaso(f.id, 4) * 50),
         fita: acaso(f.id, 5) < .28,
         adesivo: acaso(f.id, 6) < .12 ? (acaso(f.id, 7) < .5 ? "explosao" : "brilho") : null,
@@ -353,9 +348,9 @@ function Colagem({ fotos, apagada }: { fotos: Foto[]; apagada: boolean }) {
   }, [fotos, area]);
 
   return (
-    <div ref={ref} className={`absolute inset-0 transition-[filter] duration-700 ${apagada ? "brightness-[.38] saturate-[.75] blur-[1.5px]" : ""}`}>
+    <div ref={ref} className="absolute inset-0">
       {pecas.map((p) => {
-        const legenda = p.larg >= 110, recado = p.larg >= 170 && p.f.mensagem;
+        const legenda = p.larg >= 76, recado = p.larg >= 150 && p.f.mensagem;
         return (
           <motion.div key={p.f.id} className="absolute" style={{ zIndex: p.camada, x: "-50%", y: "-50%" }}
             initial={{ opacity: 0, scale: 1.8, rotate: p.giro + 25, left: p.x, top: p.y, width: p.larg }}
@@ -378,29 +373,6 @@ function Colagem({ fotos, apagada }: { fotos: Foto[]; apagada: boolean }) {
         );
       })}
     </div>
-  );
-}
-
-/** Recado em destaque: foto grande com "Para quem" e a mensagem em evidência. */
-function CartaoRecado({ f, k, total }: { f: Foto; k: number; total: number }) {
-  const giros = [-4, 2.5, -1.5];
-  const largura = total === 1 ? "w-[min(26vw,52vh)]" : "w-[min(22vw,44vh)]";
-  return (
-    <motion.div className={`recorte relative shrink-0 rounded-[.6vw] p-[.8vw] pb-[1.2vw] shadow-[1vw_1vw_0_#e8242f] ${largura}`}
-      initial={{ opacity: 0, y: 80, scale: .7, rotateY: -40, rotate: giros[k] - 10 }}
-      animate={{ opacity: 1, y: 0, scale: 1, rotateY: 0, rotate: giros[k] }}
-      exit={{ opacity: 0, y: -40, scale: .9 }}
-      transition={{ delay: k * .14, type: "spring", stiffness: 130, damping: 16 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={f.foto} alt="" className="aspect-[4/5] w-full rounded-[.3vw] object-cover" />
-      <div className="grid gap-[.4vw] pt-[.9vw] text-tinta">
-        <p className="font-marcador text-[1.9vw] leading-none [overflow-wrap:anywhere]">Para {f.para}</p>
-        {f.mensagem && <p className="text-[1.25vw] font-black italic leading-snug [overflow-wrap:anywhere]">“{f.mensagem}”</p>}
-        <p className="text-[.95vw] font-extrabold text-vermelho">— {f.autor}</p>
-      </div>
-      <Fita className="absolute -top-[1vw] left-[30%] h-[1.8vw] w-[7vw] rotate-[-4deg]" />
-      {k === 1 && <Explosao className="absolute -right-[2vw] -top-[2vw] w-[4.5vw]" cor="#f37f9c" pontas={9} />}
-    </motion.div>
   );
 }
 
