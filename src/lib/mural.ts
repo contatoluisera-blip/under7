@@ -112,7 +112,7 @@ function criarFirebase(): MuralApi {
 const NOMES = ["Ana Clara", "Theo", "Maitê", "Coreografia Last Whisper", "Lívia", "Davi", "Helô", "Turma Jazz Funk", "Rafa", "Bia", "Caio", "Lara", "Grupo DAWA", "Nena", "Pedro", "Gabi"];
 const AUTORES = ["Carla, mãe da Ana", "Vó Lúcia", "Pai e mãe", "Tia Carol", "Família Souza", "Dinda Rê", "Marcos", "Irmão Gui"];
 const RECADOS = ["Hoje o palco é seu!", "Orgulho define.", "", "Do ensaio ao palco: a gente viu cada passo.", "", "Brilha, meu amor!"];
-const CORES = ["#ff4fd8", "#d7ff3a", "#5bc0ff", "#ff8a4c", "#9b7bff", "#3ee8a6"];
+const CORES = ["#f37f9c", "#e8242f", "#cfcfd6", "#f6c6d1", "#8d8890", "#b8329a"];
 
 function fotoExemplo(k: number) {
   const c = document.createElement("canvas");

@@ -41,21 +41,21 @@ export default function Equipe() {
   const salvar = (p: Partial<ConfigTelao>) => { setErro(""); mural().salvarConfig(p).catch(falhou); };
   const mudar = (id: string, s: Status) => { setErro(""); mural().definirStatus(id, s).catch(falhou); };
 
-  if (email === undefined) return <main className="min-h-dvh bg-tinta grade" />;
+  if (email === undefined) return <main className="min-h-dvh bg-tinta" />;
   if (!email) return <Login />;
 
   return (
-    <main className="min-h-dvh bg-tinta grade pb-16">
+    <main className="min-h-dvh bg-tinta pb-16">
       <div className="mx-auto max-w-6xl px-4 pt-5">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-3xl uppercase">Under <span className="font-sans font-black italic normal-case text-rosa">Premium</span> · equipe</h1>
+          <h1 className="cromado font-letreiro text-2xl">UNDER7 <span className="tracking-[.08em]">PREMIUM</span> <span className="font-display text-xl tracking-normal text-rosa [-webkit-text-fill-color:currentColor]">· equipe</span></h1>
           <div className="flex items-center gap-3 text-sm text-cinza">
             {email}
             <button onClick={() => mural().sair()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-4 font-bold text-off"><LogOut className="size-4" /> Sair</button>
           </div>
         </header>
 
-        <section className="granulado relative mb-6 grid gap-4 overflow-hidden rounded-3xl bg-rosa-fundo p-4 text-tinta grade-escura sm:p-5">
+        <section className="papel granulado relative mb-6 grid gap-4 overflow-hidden rounded-3xl p-4 text-tinta sm:p-5">
           <h2 className="text-sm font-extrabold">O que o telão mostra agora</h2>
           <div className="grid grid-cols-3 gap-2">
             {MODOS.map((m) => (
@@ -88,7 +88,7 @@ export default function Equipe() {
             </button>
           ))}
           {aba === "pendente" && lista.length > 1 && (
-            <button onClick={() => lista.forEach((f) => mudar(f.id, "aprovado"))} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-lima px-4 font-extrabold text-tinta">
+            <button onClick={() => lista.forEach((f) => mudar(f.id, "aprovado"))} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-rosa px-4 font-extrabold text-tinta shadow-[3px_3px_0_#e8242f]">
               <Check className="size-4" /> Aprovar todas
             </button>
           )}
@@ -110,7 +110,7 @@ export default function Equipe() {
                 </div>
                 <div className="grid grid-cols-2 gap-2 p-3">
                   {f.status !== "aprovado"
-                    ? <Acao cor="lima" onClick={() => mudar(f.id, "aprovado")}><Check className="size-4" /> Aprovar</Acao>
+                    ? <Acao cor="rosa" onClick={() => mudar(f.id, "aprovado")}><Check className="size-4" /> Aprovar</Acao>
                     : <Acao cor="neutro" onClick={() => mudar(f.id, "pendente")}><Undo2 className="size-4" /> Tirar</Acao>}
                   {f.status !== "recusado"
                     ? <Acao cor="perigo" onClick={() => mudar(f.id, "recusado")}><X className="size-4" /> Recusar</Acao>
@@ -162,10 +162,10 @@ function Textos({ cfg, onSalvar }: { cfg: ConfigTelao; onSalvar: (p: Partial<Con
   );
 }
 
-function Acao({ cor, children, onClick }: { cor: "lima" | "perigo" | "neutro"; children: React.ReactNode; onClick: () => void }) {
+function Acao({ cor, children, onClick }: { cor: "rosa" | "perigo" | "neutro"; children: React.ReactNode; onClick: () => void }) {
   return (
     <button onClick={onClick} className={clsx("inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-2 text-sm font-extrabold transition active:scale-95",
-      cor === "lima" && "bg-lima text-tinta", cor === "perigo" && "bg-[#ff5a5a] text-tinta", cor === "neutro" && "border border-white/25 text-off")}>
+      cor === "rosa" && "bg-rosa text-tinta", cor === "perigo" && "bg-[#ff5a5a] text-tinta", cor === "neutro" && "border border-white/25 text-off")}>
       {children}
     </button>
   );
@@ -177,14 +177,14 @@ function Login() {
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   return (
-    <main className="grid min-h-dvh place-items-center bg-tinta grade px-4">
+    <main className="grid min-h-dvh place-items-center bg-tinta px-4">
       <motion.form initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 22 }}
         onSubmit={async (e) => {
           e.preventDefault(); setErro(""); setEnviando(true);
           try { await mural().entrar(email.trim(), senha); } catch { setErro("E-mail ou senha incorretos."); } finally { setEnviando(false); }
         }}
         className="grid w-full max-w-sm gap-4 rounded-3xl bg-palco p-7">
-        <h1 className="font-display text-4xl uppercase leading-none">Equipe<br /><span className="font-sans font-black italic normal-case text-rosa">Under Premium</span></h1>
+        <h1 className="font-display text-4xl uppercase leading-none">Equipe<br /><span className="cromado font-letreiro text-3xl">UNDER7 PREMIUM</span></h1>
         <label className="grid gap-1 text-sm font-bold">E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required className="min-h-12 rounded-xl bg-off px-3 text-base font-normal text-tinta outline-none focus:ring-2 focus:ring-rosa" /></label>
         <label className="grid gap-1 text-sm font-bold">Senha<input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" required className="min-h-12 rounded-xl bg-off px-3 text-base font-normal text-tinta outline-none focus:ring-2 focus:ring-rosa" /></label>
         {erro && <p role="alert" className="font-semibold text-[#ff8a8a]">{erro}</p>}

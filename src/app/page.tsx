@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function Home() {
   return (
-    <main className="grade grid min-h-dvh place-items-center bg-tinta px-6">
+    <main className="grid min-h-dvh place-items-center bg-tinta px-6">
       <div className="grid max-w-md gap-6">
         <p className="font-display text-7xl uppercase leading-none">Under7</p>
         <p className="text-off/70">Escola de Artes · Águas Claras, DF</p>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { CONFIG_PADRAO, mural, type ConfigTelao, type Foto, type Modo } from "@/lib/mural";
-import { Estrela, Faixa, TituloPremium, Vinil } from "@/components/marca";
+import { Brilho, Escorrido, Explosao, Faixa, GloboDisco, LogoPremium, SeloData } from "@/components/marca";
 
 const TEMPO = 6500; // ms por tela no final e por destaque ao vivo
 
@@ -101,24 +101,28 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
   return (
     <motion.section className="absolute inset-0 grid grid-cols-[34vw_1fr]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .6 }}>
       <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 120, damping: 20 }}
-        className="granulado relative flex flex-col gap-[2.6vh] overflow-hidden bg-rosa-fundo px-[3vw] py-[4vh] text-tinta grade-escura">
-        <p className="text-[1.05vw] font-extrabold">Under7 Escola de Artes</p>
-        <TituloPremium titulo={cfg.titulo} atraso={.3} className="text-[min(6vw,11vh)]" />
-        <p className="max-w-[20ch] text-[min(1.8vw,3.3vh)] font-extrabold leading-tight">{cfg.chamada}</p>
+        className="papel granulado relative flex flex-col gap-[2.4vh] overflow-hidden px-[3vw] pb-[4vh] pt-[6vh] text-tinta">
+        <Escorrido atraso={.5} className="absolute left-0 top-0 h-[30vh] w-[10vw]" />
+        <LogoPremium atraso={.3} className="relative ml-[1.6vw] self-start text-[min(4.4vw,8vh)]" />
+        <div className="relative mt-[1vh] flex items-center gap-[1.2vw]">
+          <p className="flex-1 text-[min(1.6vw,3vh)] font-extrabold leading-tight">{cfg.chamada}</p>
+          <SeloData atraso={1.2} className="w-[9.5vw] shrink-0 text-[min(1.35vw,2.5vh)]" />
+        </div>
         <motion.div initial={{ scale: .6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: -3, opacity: 1 }} transition={{ delay: .8, type: "spring", stiffness: 200, damping: 14 }}
-          className="relative w-[min(16vw,32vh)] shrink-0 rounded-[1.4vw] bg-white p-[1vw] shadow-[1vw_1vw_0_#0a0a0b]">
+          className="relative w-[min(16vw,32vh)] shrink-0 rounded-[1.4vw] bg-white p-[1vw] shadow-[1vw_1vw_0_#e8242f]">
           {url && <QRCodeSVG value={url} size={512} level="M" fgColor="#0a0a0b" className="h-auto w-full" />}
-          <Estrela className="absolute -right-[2vw] -top-[2vw] w-[3.6vw] rotate-12" />
+          <Explosao className="absolute -right-[2vw] -top-[2vw] w-[3.8vw]" />
         </motion.div>
         <p className="break-all text-[1.05vw] font-extrabold">{url.replace(/^https?:\/\//, "")}</p>
         <div className="mt-auto flex items-baseline gap-[.8vw]">
           <Contador valor={fotos.length} />
           <span className="text-[1.3vw] font-extrabold">{fotos.length === 1 ? "foto no telão" : "fotos no telão"}</span>
         </div>
-        <Vinil className="absolute -bottom-[6vw] -right-[6vw] w-[16vw] animate-girar opacity-90" />
+        <GloboDisco className="absolute -bottom-[5vw] -right-[5vw] w-[15vw] drop-shadow-[0_1vw_2vw_rgba(0,0,0,.35)]" />
       </motion.aside>
 
-      <div className="relative overflow-hidden bg-palco grade">
+      <div className="relative overflow-hidden bg-palco">
+        <div className="luzes-disco pointer-events-none absolute -inset-1/2 opacity-50" />
         <Holofote />
         <div className="absolute inset-x-0 top-0 bottom-[5vh]"><Mosaico fotos={fotos} escurecer={!!destaque} /></div>
         <AnimatePresence mode="wait">
@@ -131,7 +135,7 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
           </motion.div>
         )}
         <div className="absolute inset-x-0 bottom-0 z-20 -rotate-1 bg-rosa py-[.8vh] text-[1.8vw] text-tinta">
-          <Faixa texto={cfg.titulo} />
+          <Faixa texto="Under7 Premium" />
         </div>
       </div>
     </motion.section>
@@ -145,12 +149,12 @@ function CartaoDestaque({ f }: { f: Foto }) {
       <div className="flex max-w-[92%] items-center gap-[2.6vw]">
         <motion.div initial={{ x: "60vw", rotate: 25, scale: .8 }} animate={{ x: 0, rotate: -3, scale: 1 }} exit={{ y: "-30vh", rotate: -14, opacity: 0 }}
           transition={{ type: "spring", stiffness: 110, damping: 16 }}
-          className="w-[min(24vw,52vh)] shrink-0 rounded-[1vw] bg-off p-[.7vw] pb-[3vw] shadow-[1.2vw_1.2vw_0_#ff4fd8]">
+          className="recorte w-[min(24vw,52vh)] shrink-0 rounded-[1vw] p-[.7vw] pb-[3vw] shadow-[1.2vw_1.2vw_0_#e8242f]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={f.foto} alt="" className="aspect-[4/5] w-full rounded-[.5vw] object-cover" />
         </motion.div>
         <motion.div className="grid max-w-[26vw] gap-[1vw]" initial="o" animate="v" variants={{ v: { transition: { staggerChildren: .12, delayChildren: .35 } } }}>
-          <motion.p variants={entra} className="text-[1.5vw] font-extrabold text-lima">{f.autor} veio assistir</motion.p>
+          <motion.p variants={entra} className="text-[1.5vw] font-extrabold text-rosa">{f.autor} veio assistir</motion.p>
           <motion.p variants={entra} className="font-display text-[3.6vw] uppercase leading-[.95] text-off [overflow-wrap:anywhere]">{f.para}</motion.p>
           {f.mensagem && <motion.p variants={entra} className="text-[1.9vw] font-black italic leading-tight text-off [overflow-wrap:anywhere]">“{f.mensagem}”</motion.p>}
         </motion.div>
@@ -199,7 +203,8 @@ function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
 
   const s = slides[Math.min(i, slides.length - 1)];
   return (
-    <motion.section className="absolute inset-0 bg-tinta grade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.section className="absolute inset-0 bg-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <div className="luzes-disco pointer-events-none absolute -inset-1/2 opacity-40" />
       <Holofote />
       <AnimatePresence mode="wait">
         <motion.div key={i} className="absolute inset-0 grid place-items-center p-[4vw]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .4 } }}>
@@ -209,7 +214,7 @@ function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
         </motion.div>
       </AnimatePresence>
       <motion.div className="absolute bottom-0 left-0 z-20 h-[.4vw] bg-rosa" animate={{ width: `${((i + 1) / slides.length) * 100}%` }} transition={{ duration: .5 }} />
-      {pausado && <p className="absolute left-[2vw] top-[2vw] z-20 rounded-full bg-lima px-4 py-1 text-sm font-extrabold text-tinta">Pausado</p>}
+      {pausado && <p className="absolute left-[2vw] top-[2vw] z-20 rounded-full bg-rosa px-4 py-1 text-sm font-extrabold text-tinta">Pausado</p>}
     </motion.section>
   );
 }
@@ -227,7 +232,7 @@ function Abertura({ titulo }: { titulo: string }) {
             <motion.span className="inline-block pr-[2vw]" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ delay: .4 + k * .15, type: "spring", stiffness: 160, damping: 20 }}>{p}</motion.span>
           </span>
         ))}
-        <motion.span className="inline-block font-sans font-black italic normal-case tracking-[-.03em] text-rosa"
+        <motion.span className="inline-block font-marcador normal-case text-rosa"
           initial={{ scale: 2.4, opacity: 0, rotate: -8 }} animate={{ scale: 1, opacity: 1, rotate: -3 }} transition={{ delay: .9, type: "spring", stiffness: 180, damping: 12 }}>dançou</motion.span>
         <br />
         <span className="inline-block overflow-hidden align-bottom">
@@ -242,14 +247,14 @@ function RecadoGrande({ f }: { f: Foto }) {
   return (
     <div className="flex max-w-[88vw] items-center gap-[4vw]">
       <motion.div initial={{ y: 80, rotate: 8, opacity: 0 }} animate={{ y: 0, rotate: -3, opacity: 1 }} transition={{ type: "spring", stiffness: 120, damping: 16 }}
-        className="w-[min(30vw,62vh)] shrink-0 overflow-hidden rounded-[1.2vw] bg-off p-[.8vw] pb-[3.6vw] shadow-[1.4vw_1.4vw_0_#ff4fd8]">
+        className="recorte w-[min(30vw,62vh)] shrink-0 overflow-hidden rounded-[1.2vw] p-[.8vw] pb-[3.6vw] shadow-[1.4vw_1.4vw_0_#e8242f]">
         <div className="overflow-hidden rounded-[.6vw]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <motion.img src={f.foto} alt="" className="aspect-[4/5] w-full object-cover" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: TEMPO / 1000, ease: "linear" }} />
         </div>
       </motion.div>
       <motion.div className="grid max-w-[44vw] gap-[1.6vw]" initial="o" animate="v" variants={{ v: { transition: { staggerChildren: .18, delayChildren: .3 } } }}>
-        <motion.p variants={entra} className="text-[1.9vw] font-extrabold text-lima">{f.autor} veio assistir</motion.p>
+        <motion.p variants={entra} className="text-[1.9vw] font-extrabold text-rosa">{f.autor} veio assistir</motion.p>
         <motion.p variants={entra} className="font-display text-[5.6vw] uppercase leading-[.92] [overflow-wrap:anywhere]">{f.para}</motion.p>
         {f.mensagem && <motion.p variants={entra} className="text-[2.8vw] font-black italic leading-[1.1] [overflow-wrap:anywhere]">“{f.mensagem}”</motion.p>}
       </motion.div>
@@ -267,7 +272,7 @@ function Grupo({ itens, por }: { itens: Foto[]; por: number }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={f.foto} alt="" className={`aspect-[4/5] shrink-0 rounded-[.8vw] object-cover polaroid ${g9 ? "h-[23vh]" : "h-[34vh]"}`} style={{ rotate: `${k % 2 ? 2 : -2}deg` }} />
           <div className="min-w-0">
-            <p className={`font-extrabold text-lima ${g9 ? "text-[.95vw]" : "text-[1.3vw]"}`}>{f.autor} veio assistir</p>
+            <p className={`font-extrabold text-rosa ${g9 ? "text-[.95vw]" : "text-[1.3vw]"}`}>{f.autor} veio assistir</p>
             <p className={`font-display uppercase leading-none [overflow-wrap:anywhere] ${g9 ? "text-[1.7vw]" : "text-[2.6vw]"}`}>{f.para}</p>
             {f.mensagem && <p className={`mt-[.4vw] font-black italic leading-tight [overflow-wrap:anywhere] ${g9 ? "text-[1.1vw]" : "text-[1.7vw]"}`}>“{f.mensagem}”</p>}
           </div>
@@ -300,14 +305,16 @@ function Fecho({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
 
 function Pausa({ cfg }: { cfg: ConfigTelao }) {
   return (
-    <motion.section className="granulado absolute inset-0 grid place-items-center overflow-hidden bg-rosa-fundo text-tinta grade-escura" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <Vinil className="absolute -left-[8vw] -top-[8vw] w-[30vw] animate-girar" />
-      <Estrela className="absolute bottom-[18%] right-[12%] w-[7vw] animate-flutuar" />
-      <div className="relative text-center">
-        <motion.p initial={{ scale: .8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 120 }} className="font-display text-[17vw] uppercase leading-[.82]">Under7</motion.p>
-        <p className="text-[3vw] font-black italic">{cfg.titulo}</p>
+    <motion.section className="papel granulado absolute inset-0 grid place-items-center overflow-hidden text-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <Escorrido atraso={.3} className="absolute left-0 top-0 h-[55vh] w-[22vw]" />
+      <div className="absolute -right-[8vw] top-[8vh] w-[38vw] animate-flutuar"><GloboDisco className="w-full drop-shadow-[0_2vw_3vw_rgba(0,0,0,.35)]" /></div>
+      <Brilho className="absolute left-[30%] top-[14%] w-[2vw]" />
+      <Brilho className="absolute right-[34%] bottom-[24%] w-[1.6vw]" atraso={1} cor="#e8242f" />
+      <div className="relative flex flex-col items-start gap-[3vh]">
+        <LogoPremium atraso={.2} className="text-[11vw]" />
+        <SeloData atraso={1} className="ml-[4vw] w-[18vw] text-[2.6vw]" />
       </div>
-      <div className="absolute inset-x-0 bottom-[6vh] -rotate-2 bg-tinta py-[1vh] text-[2.4vw] text-rosa"><Faixa texto="Escola de Artes" /></div>
+      <div className="absolute inset-x-0 bottom-[6vh] -rotate-2 bg-tinta py-[1vh] text-[2.4vw] text-off"><Faixa texto="Under7 Premium" /></div>
     </motion.section>
   );
 }
@@ -355,9 +362,9 @@ function Holofote() {
   return (
     <motion.div aria-hidden className="pointer-events-none absolute inset-0"
       animate={{ background: [
-        "radial-gradient(60% 70% at 30% 20%, rgba(255,79,216,.22), transparent 70%)",
-        "radial-gradient(60% 70% at 70% 30%, rgba(255,79,216,.22), transparent 70%)",
-        "radial-gradient(60% 70% at 30% 20%, rgba(255,79,216,.22), transparent 70%)",
+        "radial-gradient(60% 70% at 30% 20%, rgba(243,127,156,.2), transparent 70%)",
+        "radial-gradient(60% 70% at 70% 30%, rgba(243,127,156,.2), transparent 70%)",
+        "radial-gradient(60% 70% at 30% 20%, rgba(243,127,156,.2), transparent 70%)",
       ] }}
       transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }} />
   );

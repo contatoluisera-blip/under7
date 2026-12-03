@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Camera, Check, Plus, RotateCcw } from "lucide-react";
 import clsx from "clsx";
-import { Estrela, Faixa, Ingresso, Raio, TituloPremium, Vinil } from "@/components/marca";
+import { ATRACOES, Brilho, CirculoTracejado, Escorrido, Explosao, Faixa, GloboDisco, LogoPremium, SeloData } from "@/components/marca";
 import { mural, type Status } from "@/lib/mural";
 import { prepararFoto } from "@/lib/foto";
 
@@ -66,23 +66,30 @@ export default function PaginaPais() {
 
         {etapa === "foto" && (
           <Passo key="f" n={1} titulo="Sua selfie" sub="Pode ser com a família toda.">
-            <div className="relative mx-auto w-full max-w-[380px]">
+            <div className="relative mx-auto w-full max-w-[340px]">
               <AnimatePresence mode="wait">
                 {foto ? (
                   <motion.div key="p" initial={{ y: -60, rotate: -14, opacity: 0 }} animate={{ y: 0, rotate: -3, opacity: 1 }} exit={{ scale: .9, opacity: 0 }} transition={mola}
-                    className="polaroid relative aspect-[4/5] overflow-hidden rounded-2xl bg-off">
+                    className="recorte relative rounded-[18px] p-2.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={foto} alt="Sua selfie" className="h-full w-full object-cover" />
+                    <img src={foto} alt="Sua selfie" className="aspect-[4/5] w-full rounded-xl object-cover grayscale-[15%]" />
+                    <Explosao className="absolute -right-5 -top-5 w-14" />
                   </motion.div>
                 ) : (
                   <motion.button key="v" type="button" onClick={() => inputRef.current?.click()} disabled={processando}
                     initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .96 }}
                     className="group relative grid aspect-[4/5] w-full place-items-center overflow-hidden rounded-[28px] bg-palco">
+                    <div className="luzes-disco absolute -inset-1/2 opacity-40" />
                     <Visor />
                     <span className="relative grid justify-items-center gap-4 text-center">
-                      <motion.span animate={{ scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 2.2 }}
-                        className="grid size-24 place-items-center rounded-full bg-rosa text-tinta shadow-[0_0_0_10px_rgba(255,79,216,.18)]">
-                        {processando ? <RotateCcw className="size-10 animate-spin" /> : <Camera className="size-10" strokeWidth={2.2} />}
+                      <motion.span animate={{ scale: [1, 1.07, 1] }} transition={{ repeat: Infinity, duration: 2.2 }}
+                        className="relative grid size-28 place-items-center">
+                        {processando ? <RotateCcw className="size-10 animate-spin text-rosa" /> : (
+                          <>
+                            <GloboDisco className="absolute inset-0 size-full" />
+                            <span className="relative grid size-12 place-items-center rounded-full bg-tinta/80 text-off"><Camera className="size-6" strokeWidth={2.2} /></span>
+                          </>
+                        )}
                       </motion.span>
                       <span className="text-xl font-extrabold">{processando ? "Preparando a foto…" : "Toque para tirar"}</span>
                       <span className="text-sm text-cinza">ou escolha uma da galeria</span>
@@ -105,9 +112,9 @@ export default function PaginaPais() {
           <Passo key="d" n={2} titulo="Quem é você?" sub="E quem você veio aplaudir hoje.">
             <form onSubmit={enviar} className="grid gap-5" noValidate>
               <div className="flex items-center gap-4">
-                <motion.div initial={{ scale: .6, rotate: -20 }} animate={{ scale: 1, rotate: -6 }} className="polaroid aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-lg">
+                <motion.div initial={{ scale: .6, rotate: -20 }} animate={{ scale: 1, rotate: -6 }} className="recorte w-20 shrink-0 rounded-lg p-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={foto} alt="" className="h-full w-full object-cover" />
+                  <img src={foto} alt="" className="aspect-[4/5] w-full rounded object-cover" />
                 </motion.div>
                 <button type="button" onClick={() => setEtapa("foto")} className="min-h-11 text-sm font-semibold text-cinza underline underline-offset-4">Trocar foto</button>
               </div>
@@ -123,7 +130,7 @@ export default function PaginaPais() {
                   </motion.label>
                 ) : (
                   <motion.button key="b" type="button" onClick={() => setComRecado(true)} exit={{ opacity: 0 }}
-                    className="flex min-h-12 items-center gap-2 justify-self-start rounded-full border-2 border-dashed border-white/25 px-5 font-semibold text-off/80">
+                    className="flex min-h-12 items-center gap-2 justify-self-start rounded-full border-2 border-dashed border-vermelho/70 px-5 font-semibold text-off/85">
                     <Plus className="size-4" /> Deixar um recado
                   </motion.button>
                 )}
@@ -151,41 +158,44 @@ export default function PaginaPais() {
 /* ================= etapas ================= */
 
 function Abertura({ onComecar }: { onComecar: () => void }) {
-  const adesivos = [
-    { el: <Vinil className="size-full animate-girar" />, cls: "-right-12 -top-10 size-40", r: 0, d: .9 },
-    { el: <Estrela className="size-full" />, cls: "left-[8%] top-[5%] size-14", r: -12, d: 1.05 },
-    { el: <Estrela className="size-full" cor="#f6f3ec" />, cls: "left-[34%] top-[11%] size-7", r: 10, d: 1.15 },
-    { el: <Ingresso className="size-full" />, cls: "left-[5%] bottom-[11%] w-32 h-14", r: -8, d: 1.25 },
-    { el: <Raio className="size-full" />, cls: "right-[10%] bottom-[10%] w-10 h-16", r: 14, d: 1.35 },
-  ];
   return (
     <motion.section exit={{ y: "-100%" }} transition={{ duration: .6, ease: [.7, 0, .3, 1] }}
-      className="granulado relative flex min-h-dvh flex-col overflow-hidden bg-rosa-fundo text-tinta grade-escura">
+      className="papel granulado relative flex min-h-dvh flex-col overflow-hidden text-tinta">
       {/* cortina de entrada */}
-      <motion.div className="absolute inset-0 z-30 bg-tinta" initial={{ y: 0 }} animate={{ y: "-100%" }} transition={{ duration: .8, ease: [.7, 0, .3, 1], delay: .15 }} />
-      {adesivos.map((a, i) => (
-        <motion.div key={i} className={clsx("absolute z-10", a.cls)} initial={{ scale: 0, rotate: a.r - 40 }} animate={{ scale: 1, rotate: a.r }} transition={{ delay: a.d, type: "spring", stiffness: 300, damping: 14 }}>
-          <div className="size-full animate-flutuar" style={{ ["--r" as string]: `${a.r}deg`, animationDelay: `${i * .7}s` }}>{a.el}</div>
-        </motion.div>
-      ))}
-      <div className="relative z-20 flex flex-1 flex-col justify-center gap-6 px-6 pt-24 pb-28">
-        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .7 }} className="text-sm font-extrabold">
-          Under7 Escola de Artes · 5 de dezembro
-        </motion.p>
-        <TituloPremium atraso={.75} className="text-[clamp(60px,20vw,150px)]" />
-        <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5 }} className="max-w-[26ch] text-xl font-bold leading-snug">
-          Tire uma selfie, conte quem você veio assistir e apareça no telão no final do espetáculo.
-        </motion.p>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.75, ...mola }}>
-          <button onClick={onComecar}
-            className="group mt-2 inline-flex min-h-16 w-full max-w-sm items-center justify-between rounded-full bg-tinta pl-7 pr-2 text-lg font-extrabold text-off transition active:scale-[.98]">
-            Quero aparecer no telão
-            <span className="grid size-12 place-items-center rounded-full bg-lima text-tinta transition group-hover:translate-x-1"><ArrowRight className="size-6" /></span>
-          </button>
-        </motion.div>
+      <motion.div className="absolute inset-0 z-40 bg-tinta" initial={{ y: 0 }} animate={{ y: "-100%" }} transition={{ duration: .8, ease: [.7, 0, .3, 1], delay: .15 }} />
+
+      <Escorrido atraso={.7} className="absolute left-0 top-0 z-10 h-[46%] w-[34%]" />
+      <motion.div className="absolute -right-[30%] top-[27%] z-10 w-[70%]" initial={{ x: 120, rotate: 30, opacity: 0 }} animate={{ x: 0, rotate: 0, opacity: 1 }} transition={{ delay: 1.1, type: "spring", stiffness: 70, damping: 14 }}>
+        <div className="animate-flutuar">
+          <GloboDisco className="w-full drop-shadow-[0_20px_30px_rgba(0,0,0,.35)]" />
+        </div>
+      </motion.div>
+      <Brilho className="absolute left-[46%] top-[30%] z-10 w-5" atraso={.3} />
+      <Brilho className="absolute right-[8%] top-[12%] z-10 w-4" atraso={1.1} cor="#e8242f" />
+
+      <div className="relative z-20 flex flex-1 flex-col gap-7 px-6 pb-8 pt-24">
+        <LogoPremium atraso={.75} className="self-start text-[clamp(52px,17vw,110px)]" />
+        <SeloData atraso={1.5} className="w-[52%] max-w-[230px] text-[clamp(22px,7vw,40px)]" />
+
+        <div className="relative mt-auto grid gap-5">
+          <motion.ul initial="o" animate="v" variants={{ v: { transition: { staggerChildren: .08, delayChildren: 1.7 } } }} className="relative w-fit font-display text-lg uppercase leading-tight">
+            <CirculoTracejado className="absolute -inset-x-5 -inset-y-4 h-[calc(100%+2rem)] w-[calc(100%+2.5rem)]" />
+            {ATRACOES.map((a) => <motion.li key={a} variants={{ o: { opacity: 0, x: -10 }, v: { opacity: 1, x: 0 } }}>{a}</motion.li>)}
+          </motion.ul>
+          <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2 }} className="max-w-[24ch] text-lg font-bold leading-snug">
+            Tire uma selfie, conte quem você veio assistir e apareça no telão no final.
+          </motion.p>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.15, ...mola }}>
+            <button onClick={onComecar}
+              className="group inline-flex min-h-16 w-full max-w-sm items-center justify-between rounded-full bg-tinta pl-7 pr-2 text-lg font-extrabold text-off shadow-[6px_6px_0_#e8242f] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-[3px_3px_0_#e8242f]">
+              Quero aparecer no telão
+              <span className="grid size-12 place-items-center rounded-full bg-rosa text-tinta transition group-hover:translate-x-1"><ArrowRight className="size-6" /></span>
+            </button>
+          </motion.div>
+        </div>
       </div>
-      <motion.div initial={{ y: 60 }} animate={{ y: 0 }} transition={{ delay: 1.1, ...mola }} className="relative z-20 -rotate-2 bg-tinta py-3 text-2xl text-rosa">
-        <Faixa texto="Under Premium" />
+      <motion.div initial={{ y: 60 }} animate={{ y: 0 }} transition={{ delay: 1.3, ...mola }} className="relative z-20 -rotate-2 bg-tinta py-3 text-2xl text-off">
+        <Faixa texto="Under7 Premium" />
       </motion.div>
       <div className="h-6" />
     </motion.section>
@@ -195,11 +205,12 @@ function Abertura({ onComecar }: { onComecar: () => void }) {
 function Passo({ n, titulo, sub, children }: { n: number; titulo: string; sub: string; children: React.ReactNode }) {
   return (
     <motion.section initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={mola}
-      className="grade min-h-dvh px-5 pb-12 pt-6">
-      <div className="mx-auto grid max-w-md gap-6">
+      className="relative min-h-dvh overflow-hidden px-5 pb-12 pt-6">
+      <div className="luzes-disco pointer-events-none absolute -inset-1/2 opacity-25" />
+      <div className="relative mx-auto grid max-w-md gap-6">
         <header className="grid gap-4">
           <div className="flex items-center justify-between text-sm font-bold">
-            <span className="font-display text-lg uppercase tracking-wide">Under <span className="font-sans italic font-black normal-case text-rosa">Premium</span></span>
+            <span className="cromado font-letreiro text-base">UNDER7 <span className="tracking-[.3em]">PREMIUM</span></span>
             <span className="text-cinza">{n} de 2</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -218,13 +229,14 @@ function Passo({ n, titulo, sub, children }: { n: number; titulo: string; sub: s
 
 function Enviando({ foto }: { foto: string }) {
   return (
-    <motion.section exit={{ opacity: 0 }} className="grid min-h-dvh place-items-center bg-tinta grade px-6">
-      <div className="grid justify-items-center gap-8">
-        <motion.div className="polaroid aspect-[4/5] w-56 overflow-hidden rounded-xl" initial={{ scale: .5, opacity: 0 }}
+    <motion.section exit={{ opacity: 0 }} className="relative grid min-h-dvh place-items-center overflow-hidden bg-tinta px-6">
+      <div className="luzes-disco pointer-events-none absolute -inset-1/2 opacity-60" />
+      <div className="relative grid justify-items-center gap-8">
+        <motion.div className="recorte w-56 rounded-xl p-2" initial={{ scale: .5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1, y: [0, -18, 0], rotate: [-4, 3, -4] }}
           transition={{ scale: { type: "spring", stiffness: 200, damping: 16 }, opacity: { duration: .3 }, y: { repeat: Infinity, duration: 1.6, ease: "easeInOut" }, rotate: { repeat: Infinity, duration: 1.6, ease: "easeInOut" } }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={foto} alt="" className="h-full w-full object-cover" />
+          <img src={foto} alt="" className="aspect-[4/5] w-full rounded-lg object-cover" />
         </motion.div>
         <p className="font-display text-3xl uppercase">Subindo pro telão…</p>
       </div>
@@ -233,29 +245,30 @@ function Enviando({ foto }: { foto: string }) {
 }
 
 function Feito({ foto, para, status, onOutra }: { foto: string; para: string; status: Status; onOutra: () => void }) {
-  const raios = Array.from({ length: 14 }, (_, i) => i);
+  const raios = Array.from({ length: 12 }, (_, i) => i);
   return (
-    <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="granulado relative grid min-h-dvh place-items-center overflow-hidden bg-rosa-fundo px-6 py-12 text-tinta grade-escura">
+    <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="papel granulado relative grid min-h-dvh place-items-center overflow-hidden px-6 py-12 text-tinta">
       {raios.map((i) => {
-        const ang = (i / raios.length) * Math.PI * 2, dist = 160 + (i % 3) * 50;
+        const ang = (i / raios.length) * Math.PI * 2, dist = 150 + (i % 3) * 40;
         return (
-          <motion.div key={i} className="absolute left-1/2 top-[38%] size-7" initial={{ x: -14, y: -14, scale: 0 }}
-            animate={{ x: Math.cos(ang) * dist - 14, y: Math.sin(ang) * dist - 14, scale: [0, 1.2, 1], rotate: 180 }}
+          <motion.div key={i} className="absolute left-1/2 top-[30%] w-9" initial={{ x: -18, y: -18, scale: 0 }}
+            animate={{ x: Math.cos(ang) * dist - 18, y: Math.sin(ang) * dist - 18, scale: [0, 1.2, 1], rotate: 120, opacity: [0, 1, .85] }}
             transition={{ delay: .3 + (i % 4) * .05, duration: .9, ease: "easeOut" }}>
-            <Estrela className="size-full" cor={i % 2 ? "#d7ff3a" : "#f6f3ec"} />
+            {i % 3 === 0 ? <Brilho className="w-full" cor="#ffffff" /> : <Explosao className="w-full" cor={i % 2 ? "#e8242f" : "#f37f9c"} pontas={8} />}
           </motion.div>
         );
       })}
       <div className="relative z-10 grid max-w-sm justify-items-center gap-6 text-center">
         <motion.div initial={{ scale: .4, rotate: -20, y: 80 }} animate={{ scale: 1, rotate: -4, y: 0 }} transition={{ type: "spring", stiffness: 180, damping: 13 }}
-          className="relative w-60 rounded-xl bg-off p-3 pb-12 shadow-[14px_14px_0_#0a0a0b]">
+          className="recorte relative w-60 rounded-xl p-3 pb-12 shadow-[12px_12px_0_#0d0c0e]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={foto} alt="Sua selfie" className="aspect-[4/5] w-full rounded-md object-cover" />
-          <p className="absolute inset-x-3 bottom-3 truncate font-display text-xl uppercase">{para}</p>
+          <p className="absolute inset-x-3 bottom-3 truncate font-marcador text-xl">{para}</p>
         </motion.div>
-        <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .5 }} className="font-display text-6xl uppercase leading-[.9]">
-          Foi pro<br /><span className="font-sans italic font-black normal-case">telão!</span>
-        </motion.h2>
+        <motion.div initial={{ opacity: 0, scale: .6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -4 }} transition={{ delay: .5, type: "spring", stiffness: 200, damping: 12 }}
+          className="rasgado bg-tinta px-6 py-3">
+          <h2 className="cromado font-letreiro text-4xl leading-none">FOI PRO TELÃO!</h2>
+        </motion.div>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .7 }} className="text-lg font-bold">
           {status === "aprovado" ? "Sua foto já está no mosaico. Fique de olho no final do espetáculo." : "A equipe confere e ela entra no mosaico. Fique de olho no final do espetáculo."}
         </motion.p>
@@ -277,8 +290,8 @@ function Visor() {
       <span className={`${canto} right-0 top-0 rounded-tr-2xl border-r-4 border-t-4`} />
       <span className={`${canto} bottom-0 left-0 rounded-bl-2xl border-b-4 border-l-4`} />
       <span className={`${canto} bottom-0 right-0 rounded-br-2xl border-b-4 border-r-4`} />
-      <span className="absolute left-0 top-0 flex items-center gap-2 pl-14 pt-2 text-xs font-bold text-rosa">
-        <motion.span className="size-2 rounded-full bg-rosa" animate={{ opacity: [1, .2, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} /> REC
+      <span className="absolute left-0 top-0 flex items-center gap-2 pl-14 pt-2 text-xs font-bold text-vermelho">
+        <motion.span className="size-2 rounded-full bg-vermelho" animate={{ opacity: [1, .2, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} /> REC
       </span>
     </motion.div>
   );
@@ -289,7 +302,7 @@ function Campo({ rotulo, valor, onChange, placeholder, auto = "off" }: { rotulo:
     <label className="grid gap-2">
       <span className="font-semibold">{rotulo}</span>
       <input value={valor} onChange={(e) => onChange(e.target.value)} maxLength={40} autoComplete={auto} placeholder={placeholder}
-        className="min-h-14 w-full rounded-2xl border-2 border-transparent bg-off px-4 text-base text-tinta outline-none transition placeholder:text-cinza focus:border-rosa focus:shadow-[0_0_0_4px_rgba(255,79,216,.25)]" />
+        className="min-h-14 w-full rounded-2xl border-2 border-transparent bg-off px-4 text-base text-tinta outline-none transition placeholder:text-cinza focus:border-rosa focus:shadow-[0_0_0_4px_rgba(243,127,156,.3)]" />
     </label>
   );
 }
@@ -298,7 +311,7 @@ function Botao({ children, variante = "pri", ...p }: React.ButtonHTMLAttributes<
   return (
     <button type="button" {...p}
       className={clsx("inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-6 text-lg font-extrabold transition active:scale-[.98] disabled:opacity-50",
-        variante === "pri" ? "bg-rosa text-tinta shadow-[0_10px_30px_-8px_rgba(255,79,216,.6)]" : "border-2 border-white/30 text-off")}>
+        variante === "pri" ? "bg-rosa text-tinta shadow-[5px_5px_0_#e8242f]" : "border-2 border-white/30 text-off")}>
       {children}
     </button>
   );
