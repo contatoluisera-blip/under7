@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
+import { ReflexosDisco } from "@/components/reflexos-disco";
 import { CONFIG_PADRAO, mural, type ConfigTelao, type Foto, type Modo } from "@/lib/mural";
 import { Brilho, Escorrido, Explosao, Faixa, GloboDisco, LogoPremium, SeloData } from "@/components/marca";
 
@@ -103,6 +104,7 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
       <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 120, damping: 20 }}
         className="papel granulado relative flex flex-col gap-[2.4vh] overflow-hidden px-[3vw] pb-[4vh] pt-[6vh] text-tinta">
         <Escorrido atraso={.5} className="absolute left-0 top-0 h-[30vh] w-[10vw]" />
+        <Pendurado className="absolute right-[1.6vw] top-0 w-[10.5vw]" cabo="h-[56vh]" atraso={.9} />
         <LogoPremium atraso={.3} className="relative ml-[1.6vw] self-start text-[min(4.4vw,8vh)]" />
         <div className="relative mt-[1vh] flex items-center gap-[1.2vw]">
           <p className="flex-1 text-[min(1.6vw,3vh)] font-extrabold leading-tight">{cfg.chamada}</p>
@@ -118,13 +120,12 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
           <Contador valor={fotos.length} />
           <span className="text-[1.3vw] font-extrabold">{fotos.length === 1 ? "foto no telão" : "fotos no telão"}</span>
         </div>
-        <GloboDisco className="absolute -bottom-[5vw] -right-[5vw] w-[15vw] drop-shadow-[0_1vw_2vw_rgba(0,0,0,.35)]" />
       </motion.aside>
 
       <div className="relative overflow-hidden bg-palco">
-        <div className="luzes-disco pointer-events-none absolute -inset-1/2 opacity-50" />
         <Holofote />
         <div className="absolute inset-x-0 top-0 bottom-[5vh]"><Mosaico fotos={fotos} escurecer={!!destaque} /></div>
+        <ReflexosDisco quantidade={90} className="z-[5] opacity-80 mix-blend-screen" />
         <AnimatePresence mode="wait">
           {destaque && <CartaoDestaque key={destaque.id} f={destaque} />}
         </AnimatePresence>
@@ -204,7 +205,7 @@ function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
   const s = slides[Math.min(i, slides.length - 1)];
   return (
     <motion.section className="absolute inset-0 bg-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="luzes-disco pointer-events-none absolute -inset-1/2 opacity-40" />
+      <ReflexosDisco quantidade={110} />
       <Holofote />
       <AnimatePresence mode="wait">
         <motion.div key={i} className="absolute inset-0 grid place-items-center p-[4vw]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .4 } }}>
@@ -222,7 +223,10 @@ function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
 function Abertura({ titulo }: { titulo: string }) {
   const palavras = ["Para", "quem"];
   return (
-    <div className="text-center">
+    <div className="mt-[16vh] text-center">
+      <div className="absolute inset-x-0 top-0 flex justify-center">
+        <Pendurado className="w-[min(10vw,19vh)]" cabo="h-[3vh]" atraso={.2} />
+      </div>
       <motion.p initial={{ opacity: 0, letterSpacing: ".6em" }} animate={{ opacity: 1, letterSpacing: ".08em" }} transition={{ duration: 1.2 }} className="text-[1.8vw] font-extrabold uppercase text-rosa">
         {titulo}
       </motion.p>
@@ -383,4 +387,18 @@ function Contador({ valor }: { valor: number }) {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return <kbd className="mx-0.5 inline-block min-w-6 rounded-md bg-white/15 px-1.5 text-center font-sans text-[11px] font-bold">{children}</kbd>;
+}
+
+/** Globo 3D pendurado por um cabo: desce do teto com mola e balança devagar. */
+function Pendurado({ className, cabo, atraso = 0 }: { className?: string; cabo: string; atraso?: number }) {
+  return (
+    <motion.div className={className} initial={{ y: "-70vh" }} animate={{ y: 0 }} transition={{ delay: atraso, type: "spring", stiffness: 60, damping: 11 }}>
+      <motion.div className="flex flex-col items-center" style={{ transformOrigin: "50% 0%" }}
+        animate={{ rotate: [-2.5, 2.5, -2.5] }} transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}>
+        <div className={`w-[2px] bg-gradient-to-b from-[#55535a] to-[#bdbdc4] ${cabo}`} />
+        <div className="-mt-[.2vw] h-[.9vw] w-[1.4vw] rounded-sm bg-gradient-to-b from-[#d6d6dc] to-[#6e6d74]" />
+        <GloboDisco className="-mt-[.5vw] w-full drop-shadow-[0_1.4vw_2vw_rgba(0,0,0,.45)]" />
+      </motion.div>
+    </motion.div>
+  );
 }

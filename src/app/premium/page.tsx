@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Camera, Check, Plus, RotateCcw } from "lucide-react";
 import clsx from "clsx";
 import { ATRACOES, Brilho, CirculoTracejado, Escorrido, Explosao, Faixa, GloboDisco, LogoPremium, SeloData } from "@/components/marca";
+import { ReflexosDisco } from "@/components/reflexos-disco";
 import { mural, type Status } from "@/lib/mural";
 import { prepararFoto } from "@/lib/foto";
 
@@ -79,7 +80,7 @@ export default function PaginaPais() {
                   <motion.button key="v" type="button" onClick={() => inputRef.current?.click()} disabled={processando}
                     initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .96 }}
                     className="group relative grid aspect-[4/5] w-full place-items-center overflow-hidden rounded-[28px] bg-palco">
-                    <div className="luzes-disco absolute -inset-1/2 opacity-40" />
+                    <ReflexosDisco quantidade={26} className="opacity-70" />
                     <Visor />
                     <span className="relative grid justify-items-center gap-4 text-center">
                       <motion.span animate={{ scale: [1, 1.07, 1] }} transition={{ repeat: Infinity, duration: 2.2 }}
@@ -206,7 +207,7 @@ function Passo({ n, titulo, sub, children }: { n: number; titulo: string; sub: s
   return (
     <motion.section initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={mola}
       className="relative min-h-dvh overflow-hidden px-5 pb-12 pt-6">
-      <div className="luzes-disco pointer-events-none absolute -inset-1/2 opacity-25" />
+      <ReflexosDisco quantidade={40} className="opacity-50" />
       <div className="relative mx-auto grid max-w-md gap-6">
         <header className="grid gap-4">
           <div className="flex items-center justify-between text-sm font-bold">
@@ -230,7 +231,7 @@ function Passo({ n, titulo, sub, children }: { n: number; titulo: string; sub: s
 function Enviando({ foto }: { foto: string }) {
   return (
     <motion.section exit={{ opacity: 0 }} className="relative grid min-h-dvh place-items-center overflow-hidden bg-tinta px-6">
-      <div className="luzes-disco pointer-events-none absolute -inset-1/2 opacity-60" />
+      <ReflexosDisco quantidade={50} velocidade={1.6} />
       <div className="relative grid justify-items-center gap-8">
         <motion.div className="recorte w-56 rounded-xl p-2" initial={{ scale: .5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1, y: [0, -18, 0], rotate: [-4, 3, -4] }}
