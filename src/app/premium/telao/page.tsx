@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { ReflexosDisco } from "@/components/reflexos-disco";
 import { CONFIG_PADRAO, mural, type ConfigTelao, type Foto, type Modo } from "@/lib/mural";
-import { Brilho, Escorrido, Explosao, Faixa, Fita, GloboDisco, LogoPremium, SeloData, Spray } from "@/components/marca";
+import { Brilho, Escorrido, Explosao, Faixa, Fita, GloboDisco, LogoPremium, MarcaMini, SeloData, Spray } from "@/components/marca";
 
-const TEMPO = 6500; // ms por tela no final e por destaque ao vivo
+const TEMPO = 6500; // ms por destaque no telão ao vivo
 
-type Slide = { tipo: "abre" } | { tipo: "rec"; itens: Foto[]; por: number } | { tipo: "fecho" };
 
 export default function Telao() {
   const [fotos, setFotos] = useState<Foto[]>([]);
@@ -181,59 +180,91 @@ const entra = { o: { opacity: 0, y: 24 }, v: { opacity: 1, y: 0, transition: { t
 
 /* ====================== FINAL ====================== */
 
-function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
-  const [base, setBase] = useState(fotos); // congela a lista ao entrar; R recomeça com as novas
-  const slides = useMemo<Slide[]>(() => {
-    const n = base.length, por = n <= 24 ? 1 : n <= 96 ? 4 : 9;
-    const s: Slide[] = [{ tipo: "abre" }];
-    for (let k = 0; k < n; k += por) s.push({ tipo: "rec", itens: base.slice(k, k + por), por });
-    s.push({ tipo: "fecho" });
-    return s;
-  }, [base]);
-  const [i, setI] = useState(0);
-  const [pausado, setPausado] = useState(false);
-  const fotosRef = useRef(fotos);
-  fotosRef.current = fotos;
+const DESTAQUE_MS = 6000; // tempo de cada grupo de recados em destaque
+const PAUSA_MS = 2600;    // colagem inteira à vista entre um grupo e outro
+const POR_GRUPO = 3;
 
-  const recomecar = useCallback(() => { setBase(fotosRef.current); setI(0); setPausado(false); }, []);
+function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
+  const [fase, setFase] = useState<"abre" | "colagem">("abre");
+  const [rodada, setRodada] = useState(0); // R recomeça a abertura
+  const [grupo, setGrupo] = useState(0);
+  const [mostrando, setMostrando] = useState(false);
+  const [pausado, setPausado] = useState(false);
+  const [espera, setEspera] = useState(0);
+
+  // recados com mensagem primeiro: é o que as famílias mais querem ver
+  const fila = useMemo(() => [...fotos.filter((f) => f.mensagem), ...fotos.filter((f) => !f.mensagem)], [fotos]);
+  const totalGrupos = Math.max(1, Math.ceil(fila.length / POR_GRUPO));
+  const destaques = fila.slice((grupo % totalGrupos) * POR_GRUPO, (grupo % totalGrupos) * POR_GRUPO + POR_GRUPO);
 
   useEffect(() => {
-    if (pausado || i >= slides.length - 1) return;
-    const t = setTimeout(() => setI((x) => x + 1), slides[i].tipo === "abre" ? 5000 : TEMPO);
+    setFase("abre"); setGrupo(0); setMostrando(false);
+    const t = setTimeout(() => setFase("colagem"), 4800);
     return () => clearTimeout(t);
-  }, [i, pausado, slides]);
+  }, [rodada]);
+
+  // ciclo: colagem inteira → grupo em destaque → colagem inteira → próximo grupo.
+  // Fotos chegando não reiniciam o relógio (lidas por ref), senão os destaques nunca apareceriam.
+  const qtd = useRef({ fila: 0, grupos: 1 });
+  qtd.current = { fila: fila.length, grupos: totalGrupos };
+  useEffect(() => {
+    if (fase !== "colagem" || pausado) return;
+    const t = setTimeout(() => {
+      if (!qtd.current.fila) { setEspera((x) => x + 1); return; } // ainda sem fotos: tenta de novo
+      if (mostrando) { setMostrando(false); setGrupo((g) => (g + 1) % qtd.current.grupos); }
+      else setMostrando(true);
+    }, mostrando ? DESTAQUE_MS : grupo === 0 ? 4200 : PAUSA_MS);
+    return () => clearTimeout(t);
+  }, [fase, pausado, mostrando, grupo, espera]);
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if (k === " ") { e.preventDefault(); setPausado((p) => !p); }
-      if (k === "arrowright") setI((x) => Math.min(x + 1, slides.length - 1));
-      if (k === "arrowleft") setI((x) => Math.max(x - 1, 0));
-      if (k === "r") recomecar();
+      if (k === "arrowright") { setGrupo((g) => (g + 1) % totalGrupos); setMostrando(true); }
+      if (k === "arrowleft") { setGrupo((g) => (g - 1 + totalGrupos) % totalGrupos); setMostrando(true); }
+      if (k === "r") setRodada((r) => r + 1);
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [slides.length, recomecar]);
+  }, [totalGrupos]);
 
-  const s = slides[Math.min(i, slides.length - 1)];
   return (
-    <motion.section className="absolute inset-0 bg-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.section className="absolute inset-0 overflow-hidden bg-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <ReflexosDisco quantidade={110} />
       <Holofote />
       <Spray className="absolute -left-[6vw] bottom-[-8vh] w-[30vw] opacity-35" />
       <Spray className="absolute -right-[5vw] top-[10vh] w-[22vw] opacity-25" cor="#f37f9c" />
-      <Escorrido variante={18} atraso={.4} cor="#f37f9c" className="absolute left-[3vw] top-0 z-30 h-[30vh] w-[14vw]" />
-      <Escorrido variante={21} atraso={.8} cor="#f6f2ef" className="absolute right-[6vw] top-0 z-30 h-[20vh] w-[9vw] opacity-90" />
-      <div className="vinheta granulado pointer-events-none absolute inset-0 z-40" />
-      <AnimatePresence mode="wait">
-        <motion.div key={i} className="absolute inset-0 grid place-items-center p-[4vw]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .4 } }}>
-          {s.tipo === "abre" && <Abertura titulo={cfg.titulo} />}
-          {s.tipo === "rec" && (s.por === 1 ? <RecadoGrande f={s.itens[0]} /> : <Grupo itens={s.itens} por={s.por} />)}
-          {s.tipo === "fecho" && <Fecho fotos={base} cfg={cfg} />}
-        </motion.div>
+
+      <AnimatePresence>
+        {fase === "abre" && (
+          <motion.div key={`abre${rodada}`} className="absolute inset-0 grid place-items-center p-[4vw]" exit={{ opacity: 0, y: -60, transition: { duration: .6 } }}>
+            <Abertura titulo={cfg.titulo} />
+          </motion.div>
+        )}
       </AnimatePresence>
-      <motion.div className="absolute bottom-0 left-0 z-20 h-[.4vw] bg-rosa" animate={{ width: `${((i + 1) / slides.length) * 100}%` }} transition={{ duration: .5 }} />
-      {pausado && <p className="absolute left-[2vw] top-[2vw] z-20 rounded-full bg-rosa px-4 py-1 text-sm font-extrabold text-tinta">Pausado</p>}
+
+      {fase === "colagem" && (
+        <>
+          <div className="absolute inset-x-[2vw] top-[3vh] bottom-[19vh]">
+            <Colagem fotos={fotos} apagada={mostrando} />
+          </div>
+          <AnimatePresence mode="wait">
+            {mostrando && destaques.length > 0 && (
+              <motion.div key={`g${grupo}`} className="absolute inset-x-0 top-0 bottom-[17vh] z-20 flex items-center justify-center gap-[3vw] [perspective:120vw]"
+                exit={{ opacity: 0, transition: { duration: .45 } }}>
+                {destaques.map((f, k) => <CartaoRecado key={f.id} f={f} k={k} total={destaques.length} />)}
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <Dedicatoria cfg={cfg} />
+        </>
+      )}
+
+      <Escorrido variante={18} atraso={.4} cor="#f37f9c" className="pointer-events-none absolute left-[3vw] top-0 z-30 h-[26vh] w-[14vw]" />
+      <Escorrido variante={21} atraso={.8} cor="#f6f2ef" className="pointer-events-none absolute right-[6vw] top-0 z-30 h-[18vh] w-[9vw] opacity-90" />
+      <div className="vinheta granulado pointer-events-none absolute inset-0 z-40" />
+      {pausado && <p className="absolute left-[2vw] top-[2vw] z-50 rounded-full bg-rosa px-4 py-1 text-sm font-extrabold text-tinta">Pausado</p>}
     </motion.section>
   );
 }
@@ -265,63 +296,131 @@ function Abertura({ titulo }: { titulo: string }) {
   );
 }
 
-function RecadoGrande({ f }: { f: Foto }) {
+/** Número estável entre 0 e 1 a partir do id da foto (para posição e inclinação não mudarem a cada quadro). */
+function acaso(id: string, sal: number) {
+  let h = 2166136261 ^ sal;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 10000) / 10000;
+}
+
+/**
+ * Todas as fotos aprovadas como recortes de papel espalhados: grade desencontrada (como tijolos),
+ * cada foto com deslocamento, inclinação e camada próprios, fita e adesivos aqui e ali.
+ * Fotos grandes o bastante mostram "Para fulano" e o recado embaixo.
+ */
+function Colagem({ fotos, apagada }: { fotos: Foto[]; apagada: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [area, setArea] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const medir = () => setArea({ w: el.clientWidth, h: el.clientHeight });
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const pecas = useMemo(() => {
+    const n = fotos.length, { w: W, h: H } = area;
+    if (!n || !W || !H) return [];
+    const PROP = 1.42; // altura/largura do recorte com a legenda
+    let melhor = { cols: 1, rows: 1, t: 0 };
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const t = Math.min(W / cols, H / rows / PROP);
+      if (t > melhor.t) melhor = { cols, rows, t };
+    }
+    const { cols, rows } = melhor;
+    const cw = W / cols, ch = H / rows;
+    const larg = Math.min(melhor.t * (n < 6 ? .82 : 1.06), 380);
+    const atrasoBase = Math.min(.05, 3.2 / n);
+    return fotos.map((f, k) => {
+      const r = Math.floor(k / cols), c = k % cols;
+      const naLinha = r === rows - 1 ? n - r * cols : cols;
+      const sobra = (cols - naLinha) * cw / 2;
+      const desencontro = n > 6 && r % 2 ? cw * .18 : 0;
+      const x = sobra + c * cw + cw / 2 + desencontro + (acaso(f.id, 1) - .5) * cw * .22;
+      const y = r * ch + ch / 2 + (acaso(f.id, 2) - .5) * ch * .18;
+      return {
+        f, x, y, larg,
+        giro: (acaso(f.id, 3) - .5) * 12,
+        camada: Math.floor(acaso(f.id, 4) * 50),
+        fita: acaso(f.id, 5) < .28,
+        adesivo: acaso(f.id, 6) < .12 ? (acaso(f.id, 7) < .5 ? "explosao" : "brilho") : null,
+        atraso: k * atrasoBase,
+      };
+    });
+  }, [fotos, area]);
+
   return (
-    <div className="flex max-w-[88vw] items-center gap-[4vw]">
-      <motion.div initial={{ y: 80, rotate: 8, opacity: 0 }} animate={{ y: 0, rotate: -3, opacity: 1 }} transition={{ type: "spring", stiffness: 120, damping: 16 }}
-        className="recorte relative w-[min(30vw,62vh)] shrink-0 rounded-[1.2vw] p-[.8vw] pb-[3.6vw] shadow-[1.4vw_1.4vw_0_#e8242f]">
-        <Fita className="absolute -top-[1.1vw] left-[18%] z-10 h-[2.2vw] w-[8vw] -rotate-[6deg]" />
-        <Explosao className="absolute -bottom-[2vw] -right-[2vw] z-10 w-[5vw]" cor="#f37f9c" pontas={9} />
-        <div className="overflow-hidden rounded-[.6vw]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <motion.img src={f.foto} alt="" className="aspect-[4/5] w-full object-cover" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: TEMPO / 1000, ease: "linear" }} />
-        </div>
-      </motion.div>
-      <motion.div className="grid max-w-[44vw] gap-[1.6vw]" initial="o" animate="v" variants={{ v: { transition: { staggerChildren: .18, delayChildren: .3 } } }}>
-        <motion.p variants={entra} className="text-[1.9vw] font-extrabold text-rosa">{f.autor} veio assistir</motion.p>
-        <motion.p variants={entra} className="font-display text-[5.6vw] uppercase leading-[.92] [overflow-wrap:anywhere]">{f.para}</motion.p>
-        {f.mensagem && <motion.p variants={entra} className="text-[2.8vw] font-black italic leading-[1.1] [overflow-wrap:anywhere]">“{f.mensagem}”</motion.p>}
-      </motion.div>
+    <div ref={ref} className={`absolute inset-0 transition-[filter] duration-700 ${apagada ? "brightness-[.38] saturate-[.75] blur-[1.5px]" : ""}`}>
+      {pecas.map((p) => {
+        const legenda = p.larg >= 110, recado = p.larg >= 170 && p.f.mensagem;
+        return (
+          <motion.div key={p.f.id} className="absolute" style={{ zIndex: p.camada, x: "-50%", y: "-50%" }}
+            initial={{ opacity: 0, scale: 1.8, rotate: p.giro + 25, left: p.x, top: p.y, width: p.larg }}
+            animate={{ opacity: 1, scale: 1, rotate: p.giro, left: p.x, top: p.y, width: p.larg }}
+            transition={{ delay: p.atraso, type: "spring", stiffness: 160, damping: 17, left: { duration: .8 }, top: { duration: .8 }, width: { duration: .8 } }}>
+            <div className="recorte relative rounded-[3px] p-[5%] pb-[4%]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.f.foto} alt="" className="aspect-[4/5] w-full rounded-[2px] object-cover" />
+              {legenda ? (
+                <div className="pt-[5%] text-tinta" style={{ fontSize: Math.max(10, p.larg * .085) }}>
+                  <p className="truncate font-marcador leading-tight">Para {p.f.para}</p>
+                  {recado && <p className="line-clamp-2 font-sans text-[.72em] font-bold italic leading-snug text-tinta/80">“{p.f.mensagem}”</p>}
+                </div>
+              ) : <div className="h-[9%]" />}
+              {p.fita && <Fita className="absolute -top-[6%] left-1/2 h-[12%] w-[46%] -translate-x-1/2 rotate-[-5deg]" />}
+              {p.adesivo === "explosao" && <Explosao className="absolute -bottom-[8%] -right-[8%] w-[28%]" cor="#e8242f" pontas={9} />}
+              {p.adesivo === "brilho" && <Brilho className="absolute -left-[8%] -top-[8%] w-[22%]" />}
+            </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }
 
-function Grupo({ itens, por }: { itens: Foto[]; por: number }) {
-  const g9 = por === 9;
+/** Recado em destaque: foto grande com "Para quem" e a mensagem em evidência. */
+function CartaoRecado({ f, k, total }: { f: Foto; k: number; total: number }) {
+  const giros = [-4, 2.5, -1.5];
+  const largura = total === 1 ? "w-[min(26vw,52vh)]" : "w-[min(22vw,44vh)]";
   return (
-    <div className={`grid h-full w-full content-center ${g9 ? "grid-cols-3 gap-[1.6vw]" : "grid-cols-2 gap-[2.6vw]"}`}>
-      {itens.map((f, k) => (
-        <motion.div key={f.id} className="flex items-center gap-[1.4vw]" initial={{ opacity: 0, y: 40, scale: .9 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ delay: k * .1, type: "spring", stiffness: 160, damping: 18 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={f.foto} alt="" className={`aspect-[4/5] shrink-0 rounded-[.8vw] object-cover polaroid ${g9 ? "h-[23vh]" : "h-[34vh]"}`} style={{ rotate: `${k % 2 ? 2 : -2}deg` }} />
-          <div className="min-w-0">
-            <p className={`font-extrabold text-rosa ${g9 ? "text-[.95vw]" : "text-[1.3vw]"}`}>{f.autor} veio assistir</p>
-            <p className={`font-display uppercase leading-none [overflow-wrap:anywhere] ${g9 ? "text-[1.7vw]" : "text-[2.6vw]"}`}>{f.para}</p>
-            {f.mensagem && <p className={`mt-[.4vw] font-black italic leading-tight [overflow-wrap:anywhere] ${g9 ? "text-[1.1vw]" : "text-[1.7vw]"}`}>“{f.mensagem}”</p>}
-          </div>
-        </motion.div>
-      ))}
-    </div>
+    <motion.div className={`recorte relative shrink-0 rounded-[.6vw] p-[.8vw] pb-[1.2vw] shadow-[1vw_1vw_0_#e8242f] ${largura}`}
+      initial={{ opacity: 0, y: 80, scale: .7, rotateY: -40, rotate: giros[k] - 10 }}
+      animate={{ opacity: 1, y: 0, scale: 1, rotateY: 0, rotate: giros[k] }}
+      exit={{ opacity: 0, y: -40, scale: .9 }}
+      transition={{ delay: k * .14, type: "spring", stiffness: 130, damping: 16 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={f.foto} alt="" className="aspect-[4/5] w-full rounded-[.3vw] object-cover" />
+      <div className="grid gap-[.4vw] pt-[.9vw] text-tinta">
+        <p className="font-marcador text-[1.9vw] leading-none [overflow-wrap:anywhere]">Para {f.para}</p>
+        {f.mensagem && <p className="text-[1.25vw] font-black italic leading-snug [overflow-wrap:anywhere]">“{f.mensagem}”</p>}
+        <p className="text-[.95vw] font-extrabold text-vermelho">— {f.autor}</p>
+      </div>
+      <Fita className="absolute -top-[1vw] left-[30%] h-[1.8vw] w-[7vw] rotate-[-4deg]" />
+      {k === 1 && <Explosao className="absolute -right-[2vw] -top-[2vw] w-[4.5vw]" cor="#f37f9c" pontas={9} />}
+    </motion.div>
   );
 }
 
-function Fecho({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
+/** Faixa preta rasgada com a logo, a dedicatória e a assinatura. */
+function Dedicatoria({ cfg }: { cfg: ConfigTelao }) {
   const palavras = cfg.dedicatoria.split(" ");
   return (
-    <>
-      <div className="absolute inset-0"><Mosaico fotos={fotos} escurecer cascata /></div>
-      <div className="relative z-10 max-w-[64vw] text-center">
-        <p className="text-[3.3vw] font-black italic leading-[1.12]">
+    <motion.div className="absolute inset-x-[-1vw] bottom-[2.5vh] z-30 -rotate-1 drop-shadow-[0_.8vw_1.2vw_rgba(0,0,0,.6)]"
+      initial={{ y: "120%" }} animate={{ y: 0 }} transition={{ delay: .6, type: "spring", stiffness: 90, damping: 16 }}>
+      <div className="rasgado granulado flex items-center gap-[2.4vw] bg-tinta px-[4vw] py-[2.2vh]">
+        <MarcaMini className="shrink-0 text-[1.6vw]" />
+        <p className="flex-1 text-[1.45vw] font-bold italic leading-snug text-off">
           {palavras.map((p, k) => (
-            <motion.span key={k} className="inline-block pr-[.7vw]" initial={{ opacity: 0, y: 20, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ delay: 1.6 + k * .09, duration: .5 }}>{p}</motion.span>
+            <motion.span key={k} className="inline-block pr-[.35vw]" initial={{ opacity: 0, y: 10, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ delay: 1.2 + k * .06, duration: .45 }}>{p}</motion.span>
           ))}
         </p>
-        <motion.p initial={{ opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.8 + palavras.length * .09, type: "spring" }}
-          className="mt-[2.4vw] font-display text-[2.3vw] uppercase tracking-[.05em] text-rosa">{cfg.assinatura}</motion.p>
+        <p className="shrink-0 -rotate-3 font-marcador text-[1.5vw] text-rosa">{cfg.assinatura}</p>
       </div>
-    </>
+    </motion.div>
   );
 }
 

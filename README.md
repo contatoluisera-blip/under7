@@ -12,9 +12,9 @@ Site da Under7 Escola de Artes: Next.js 16, Tailwind 4, Framer Motion, Firebase 
 
 **Telão**
 - **Ao vivo:** QR Code, contador e mosaico, com cada foto nova entrando em destaque.
-- **Final:** abertura, as fotos (1, 4 ou 9 por tela, conforme a quantidade) e a dedicatória sobre o mosaico.
+- **Final:** abertura com o globo descendo; depois todas as fotos aprovadas numa colagem de recortes (ajusta o tamanho à quantidade, com "Para…" e o recado quando cabem), recados em destaque de 3 em 3 (os que têm mensagem primeiro) e a faixa da dedicatória embaixo. Fotos aprovadas durante o final entram na colagem sozinhas.
 - **Pausa:** só a marca.
-- O modo é trocado pela página da equipe ou pelas teclas `1`, `2` e `3`. `F` liga a tela cheia. No final: espaço pausa, ← → voltam e avançam, `R` recomeça.
+- O modo é trocado pela página da equipe ou pelas teclas `1`, `2` e `3`. `F` liga a tela cheia. No final: espaço pausa os destaques, ← → trocam o grupo em destaque, `R` recomeça da abertura.
 
 **Modo demonstração:** acrescente `?demo` a qualquer rota (ex.: `/premium/telao?demo=40`) para ver com fotos de exemplo, sem ler nem gravar no Firebase. Qualquer e-mail entra na equipe em modo demo.
 
