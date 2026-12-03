@@ -307,7 +307,7 @@ function Pausa({ cfg }: { cfg: ConfigTelao }) {
   return (
     <motion.section className="papel granulado absolute inset-0 grid place-items-center overflow-hidden text-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <Escorrido atraso={.3} className="absolute left-0 top-0 h-[55vh] w-[22vw]" />
-      <div className="absolute -right-[8vw] top-[8vh] w-[38vw] animate-flutuar"><GloboDisco className="w-full drop-shadow-[0_2vw_3vw_rgba(0,0,0,.35)]" /></div>
+      <div className="absolute -right-[11vw] -top-[4vh] w-[34vw] animate-flutuar"><GloboDisco className="w-full drop-shadow-[0_2vw_3vw_rgba(0,0,0,.35)]" /></div>
       <Brilho className="absolute left-[30%] top-[14%] w-[2vw]" />
       <Brilho className="absolute right-[34%] bottom-[24%] w-[1.6vw]" atraso={1} cor="#e8242f" />
       <div className="relative flex flex-col items-start gap-[3vh]">

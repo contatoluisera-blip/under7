@@ -1,8 +1,9 @@
 "use client";
 
-import { useId } from "react";
 import { motion } from "framer-motion";
 import clsx from "clsx";
+
+export { GloboDisco } from "./globo-disco";
 
 /**
  * Letreiro "UNDER7 PREMIUM": caixa preta rasgada e inclinada, letras prata cromadas com reflexo,
@@ -76,42 +77,6 @@ export function SeloData({ className, atraso = 0 }: { className?: string; atraso
       </div>
       <span aria-hidden className="absolute -right-[6%] bottom-[2%] -rotate-12 font-pincel text-[.85em] text-off drop-shadow-[1px_1px_0_#0d0c0e]">2026</span>
     </motion.div>
-  );
-}
-
-/** Globo espelhado: os ladrilhos correm de lado, parecendo girar; brilhos piscam por cima. */
-export function GloboDisco({ className }: { className?: string }) {
-  const id = useId().replace(/:/g, "");
-  const tons = ["#f4f4f6", "#b9b9c0", "#76767e", "#4d4d54", "#dedee4", "#9a9aa2"];
-  const T = 9, linhas = 23, colunas = 46;
-  return (
-    <svg viewBox="0 0 200 200" className={className} aria-hidden>
-      <defs>
-        <clipPath id={`c${id}`}><circle cx="100" cy="100" r="94" /></clipPath>
-        <radialGradient id={`s${id}`} cx="34%" cy="28%" r="80%">
-          <stop offset="0" stopColor="#fff" stopOpacity=".55" />
-          <stop offset=".35" stopColor="#fff" stopOpacity="0" />
-          <stop offset=".75" stopColor="#000" stopOpacity=".35" />
-          <stop offset="1" stopColor="#000" stopOpacity=".8" />
-        </radialGradient>
-      </defs>
-      <circle cx="100" cy="100" r="94" fill="#2b2a2f" />
-      <g clipPath={`url(#c${id})`}>
-        <motion.g animate={{ x: [0, -T * 2] }} transition={{ repeat: Infinity, duration: 1.6, ease: "linear" }}>
-          {Array.from({ length: linhas }, (_, r) =>
-            Array.from({ length: colunas }, (_, c) => (
-              <rect key={`${r}-${c}`} x={c * T - 4} y={r * T - 4} width={T - 1.6} height={T - 1.6} rx="1.5" fill={tons[(r * 7 + c * 5 + ((r * c) % 3)) % tons.length]} />
-            )),
-          )}
-        </motion.g>
-      </g>
-      <circle cx="100" cy="100" r="94" fill={`url(#s${id})`} />
-      {[[60, 52, 0], [128, 40, .8], [146, 118, 1.6], [78, 132, 2.2]].map(([x, y, d], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>
-          <path d="M0-14 3-3 14 0 3 3 0 14-3 3-14 0-3-3Z" fill="#fff" className="animate-brilhar" style={{ animationDelay: `${d}s`, transformOrigin: "center", transformBox: "fill-box" }} />
-        </g>
-      ))}
-    </svg>
   );
 }
 

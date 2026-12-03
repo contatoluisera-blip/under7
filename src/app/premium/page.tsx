@@ -86,7 +86,7 @@ export default function PaginaPais() {
                         className="relative grid size-28 place-items-center">
                         {processando ? <RotateCcw className="size-10 animate-spin text-rosa" /> : (
                           <>
-                            <GloboDisco className="absolute inset-0 size-full" />
+                            <div className="absolute inset-0"><GloboDisco className="w-full" /></div>
                             <span className="relative grid size-12 place-items-center rounded-full bg-tinta/80 text-off"><Camera className="size-6" strokeWidth={2.2} /></span>
                           </>
                         )}
