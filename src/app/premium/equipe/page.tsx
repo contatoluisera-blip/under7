@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ExternalLink, LogOut, Pause, Play, Radio, Trash2, Undo2, X } from "lucide-react";
 import clsx from "clsx";
+import { MarcaMini } from "@/components/marca";
 import { CONFIG_PADRAO, mural, type ConfigTelao, type Foto, type Modo, type Status } from "@/lib/mural";
 
 const ABAS: { id: Status; nome: string; vazio: string }[] = [
@@ -48,7 +49,7 @@ export default function Equipe() {
     <main className="min-h-dvh bg-tinta pb-16">
       <div className="mx-auto max-w-6xl px-4 pt-5">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="cromado font-letreiro text-2xl">UNDER7 <span className="tracking-[.08em]">PREMIUM</span> <span className="font-display text-xl tracking-normal text-rosa [-webkit-text-fill-color:currentColor]">· equipe</span></h1>
+          <h1 className="flex items-end gap-3"><MarcaMini className="text-2xl" /><span className="font-display text-xl uppercase text-rosa">· equipe</span></h1>
           <div className="flex items-center gap-3 text-sm text-cinza">
             {email}
             <button onClick={() => mural().sair()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-4 font-bold text-off"><LogOut className="size-4" /> Sair</button>
@@ -184,7 +185,7 @@ function Login() {
           try { await mural().entrar(email.trim(), senha); } catch { setErro("E-mail ou senha incorretos."); } finally { setEnviando(false); }
         }}
         className="grid w-full max-w-sm gap-4 rounded-3xl bg-palco p-7">
-        <h1 className="font-display text-4xl uppercase leading-none">Equipe<br /><span className="cromado font-letreiro text-3xl">UNDER7 PREMIUM</span></h1>
+        <h1 className="font-display text-4xl uppercase leading-none">Equipe<br /><MarcaMini className="mt-2 text-2xl" /></h1>
         <label className="grid gap-1 text-sm font-bold">E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required className="min-h-12 rounded-xl bg-off px-3 text-base font-normal text-tinta outline-none focus:ring-2 focus:ring-rosa" /></label>
         <label className="grid gap-1 text-sm font-bold">Senha<input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" required className="min-h-12 rounded-xl bg-off px-3 text-base font-normal text-tinta outline-none focus:ring-2 focus:ring-rosa" /></label>
         {erro && <p role="alert" className="font-semibold text-[#ff8a8a]">{erro}</p>}

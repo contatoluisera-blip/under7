@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Camera, Check, Plus, RotateCcw } from "lucide-react";
 import clsx from "clsx";
-import { ATRACOES, Brilho, CirculoTracejado, Escorrido, Explosao, Faixa, GloboDisco, LogoPremium, SeloData } from "@/components/marca";
+import { ATRACOES, Brilho, CirculoTracejado, Escorrido, Explosao, Faixa, GloboDisco, LogoPremium, MarcaMini, SeloData } from "@/components/marca";
 import { ReflexosDisco } from "@/components/reflexos-disco";
 import { mural, type Status } from "@/lib/mural";
 import { prepararFoto } from "@/lib/foto";
@@ -211,7 +211,7 @@ function Passo({ n, titulo, sub, children }: { n: number; titulo: string; sub: s
       <div className="relative mx-auto grid max-w-md gap-6">
         <header className="grid gap-4">
           <div className="flex items-center justify-between text-sm font-bold">
-            <span className="cromado font-letreiro text-base">UNDER7 <span className="tracking-[.3em]">PREMIUM</span></span>
+            <MarcaMini className="text-lg" />
             <span className="text-cinza">{n} de 2</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-white/10">

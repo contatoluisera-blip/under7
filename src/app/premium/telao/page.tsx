@@ -5,7 +5,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "
 import { QRCodeSVG } from "qrcode.react";
 import { ReflexosDisco } from "@/components/reflexos-disco";
 import { CONFIG_PADRAO, mural, type ConfigTelao, type Foto, type Modo } from "@/lib/mural";
-import { Brilho, Escorrido, Explosao, Faixa, GloboDisco, LogoPremium, SeloData } from "@/components/marca";
+import { Brilho, Escorrido, Explosao, Faixa, Fita, GloboDisco, LogoPremium, SeloData, Spray } from "@/components/marca";
 
 const TEMPO = 6500; // ms por tela no final e por destaque ao vivo
 
@@ -103,6 +103,7 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
     <motion.section className="absolute inset-0 grid grid-cols-[34vw_1fr]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .6 }}>
       <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 120, damping: 20 }}
         className="papel granulado relative flex flex-col gap-[2.4vh] overflow-hidden px-[3vw] pb-[4vh] pt-[6vh] text-tinta">
+        <Spray className="absolute -left-[3vw] top-[46vh] w-[22vw] opacity-60" />
         <Escorrido atraso={.5} className="absolute left-0 top-0 h-[30vh] w-[10vw]" />
         <Pendurado className="absolute right-[1.6vw] top-0 w-[10.5vw]" cabo="h-[56vh]" atraso={.9} />
         <LogoPremium atraso={.3} className="relative ml-[1.6vw] self-start text-[min(4.4vw,8vh)]" />
@@ -114,6 +115,7 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
           className="relative w-[min(16vw,32vh)] shrink-0 rounded-[1.4vw] bg-white p-[1vw] shadow-[1vw_1vw_0_#e8242f]">
           {url && <QRCodeSVG value={url} size={512} level="M" fgColor="#0a0a0b" className="h-auto w-full" />}
           <Explosao className="absolute -right-[2vw] -top-[2vw] w-[3.8vw]" />
+          <Fita className="absolute -left-[1.4vw] -top-[.9vw] h-[1.8vw] w-[6vw] -rotate-[28deg]" />
         </motion.div>
         <p className="break-all text-[1.05vw] font-extrabold">{url.replace(/^https?:\/\//, "")}</p>
         <div className="mt-auto flex items-baseline gap-[.8vw]">
@@ -135,24 +137,35 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
             <p className="text-[1.6vw] text-cinza">Aponte a câmera do celular para o QR Code</p>
           </motion.div>
         )}
-        <div className="absolute inset-x-0 bottom-0 z-20 -rotate-1 bg-rosa py-[.8vh] text-[1.8vw] text-tinta">
+        <Escorrido atraso={1.2} cor="#f37f9c" className="absolute left-0 top-0 z-30 h-[34vh] w-[16vw]" />
+        <Escorrido atraso={1.6} cor="#f6f2ef" className="absolute right-[12vw] top-0 z-30 h-[18vh] w-[8vw] opacity-90" />
+        <div className="absolute inset-x-0 bottom-0 z-20 -rotate-1 bg-rosa py-[.8vh] text-[1.8vw] text-tinta shadow-[0_-.5vw_1.2vw_rgba(0,0,0,.45)]">
           <Faixa texto="Under7 Premium" />
         </div>
       </div>
+      {/* borda de papel rasgado do painel rosa, com sombra sobre o palco */}
+      <div className="pointer-events-none absolute inset-y-0 left-[34vw] z-30 w-[1.6vw] -translate-x-[.3vw] drop-shadow-[.6vw_0_.7vw_rgba(0,0,0,.6)]">
+        <div className="papel rasgado-vertical h-full w-full" />
+      </div>
+      <div className="vinheta granulado pointer-events-none absolute inset-0 z-40" />
     </motion.section>
   );
 }
 
 function CartaoDestaque({ f }: { f: Foto }) {
   return (
-    <motion.div className="absolute inset-0 z-10 grid place-items-center pb-[5vh]"
+    <motion.div className="absolute inset-0 z-10 grid place-items-center pb-[5vh] [perspective:120vw]"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .35 } }}>
       <div className="flex max-w-[92%] items-center gap-[2.6vw]">
-        <motion.div initial={{ x: "60vw", rotate: 25, scale: .8 }} animate={{ x: 0, rotate: -3, scale: 1 }} exit={{ y: "-30vh", rotate: -14, opacity: 0 }}
+        <motion.div initial={{ x: "60vw", rotate: 25, rotateY: -55, scale: .8 }} animate={{ x: 0, rotate: -3, rotateY: -10, scale: 1 }} exit={{ y: "-30vh", rotate: -14, rotateY: 30, opacity: 0 }}
           transition={{ type: "spring", stiffness: 110, damping: 16 }}
-          className="recorte w-[min(24vw,52vh)] shrink-0 rounded-[1vw] p-[.7vw] pb-[3vw] shadow-[1.2vw_1.2vw_0_#e8242f]">
+          className="recorte relative w-[min(24vw,52vh)] shrink-0 rounded-[1vw] p-[.7vw] pb-[3vw] shadow-[1.2vw_1.2vw_0_#e8242f]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={f.foto} alt="" className="aspect-[4/5] w-full rounded-[.5vw] object-cover" />
+          <Fita className="absolute -top-[1vw] left-1/2 h-[2vw] w-[7vw] -translate-x-1/2 rotate-[4deg]" />
+          <motion.div className="absolute -bottom-[1.6vw] -right-[1.6vw] w-[4.4vw]" initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: .5, type: "spring", stiffness: 260, damping: 12 }}>
+            <Explosao className="w-full" cor="#e8242f" pontas={9} />
+          </motion.div>
         </motion.div>
         <motion.div className="grid max-w-[26vw] gap-[1vw]" initial="o" animate="v" variants={{ v: { transition: { staggerChildren: .12, delayChildren: .35 } } }}>
           <motion.p variants={entra} className="text-[1.5vw] font-extrabold text-rosa">{f.autor} veio assistir</motion.p>
@@ -207,6 +220,11 @@ function Final({ fotos, cfg }: { fotos: Foto[]; cfg: ConfigTelao }) {
     <motion.section className="absolute inset-0 bg-tinta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <ReflexosDisco quantidade={110} />
       <Holofote />
+      <Spray className="absolute -left-[6vw] bottom-[-8vh] w-[30vw] opacity-35" />
+      <Spray className="absolute -right-[5vw] top-[10vh] w-[22vw] opacity-25" cor="#f37f9c" />
+      <Escorrido atraso={.4} cor="#f37f9c" className="absolute left-[3vw] top-0 z-30 h-[30vh] w-[14vw]" />
+      <Escorrido atraso={.8} cor="#f6f2ef" className="absolute right-[6vw] top-0 z-30 h-[20vh] w-[9vw] opacity-90" />
+      <div className="vinheta granulado pointer-events-none absolute inset-0 z-40" />
       <AnimatePresence mode="wait">
         <motion.div key={i} className="absolute inset-0 grid place-items-center p-[4vw]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .4 } }}>
           {s.tipo === "abre" && <Abertura titulo={cfg.titulo} />}
@@ -251,7 +269,9 @@ function RecadoGrande({ f }: { f: Foto }) {
   return (
     <div className="flex max-w-[88vw] items-center gap-[4vw]">
       <motion.div initial={{ y: 80, rotate: 8, opacity: 0 }} animate={{ y: 0, rotate: -3, opacity: 1 }} transition={{ type: "spring", stiffness: 120, damping: 16 }}
-        className="recorte w-[min(30vw,62vh)] shrink-0 overflow-hidden rounded-[1.2vw] p-[.8vw] pb-[3.6vw] shadow-[1.4vw_1.4vw_0_#e8242f]">
+        className="recorte relative w-[min(30vw,62vh)] shrink-0 rounded-[1.2vw] p-[.8vw] pb-[3.6vw] shadow-[1.4vw_1.4vw_0_#e8242f]">
+        <Fita className="absolute -top-[1.1vw] left-[18%] z-10 h-[2.2vw] w-[8vw] -rotate-[6deg]" />
+        <Explosao className="absolute -bottom-[2vw] -right-[2vw] z-10 w-[5vw]" cor="#f37f9c" pontas={9} />
         <div className="overflow-hidden rounded-[.6vw]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <motion.img src={f.foto} alt="" className="aspect-[4/5] w-full object-cover" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: TEMPO / 1000, ease: "linear" }} />
@@ -351,8 +371,8 @@ function Mosaico({ fotos, escurecer, cascata }: { fotos: Foto[]; escurecer?: boo
     <div ref={ref} className={`absolute inset-0 grid content-center justify-center gap-2 p-3 transition-[filter] duration-700 ${escurecer ? "brightness-[.32] saturate-[.8]" : ""}`}
       style={{ gridTemplateColumns: `repeat(${grid.cols}, ${grid.w}px)`, gridAutoRows: `${Math.floor(grid.w * 1.25)}px` }}>
       {grid.w > 0 && fotos.map((f, k) => (
-        <motion.div key={f.id} layout className="overflow-hidden rounded-[.5vw]"
-          initial={{ opacity: 0, scale: .4, rotate: -10 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        <motion.div key={f.id} layout className="overflow-hidden rounded-[.3vw] bg-off p-[3px] shadow-[0_.4vw_.8vw_rgba(0,0,0,.5)]"
+          initial={{ opacity: 0, scale: .4, rotate: -10 }} animate={{ opacity: 1, scale: 1, rotate: giro(f.id) }}
           transition={{ type: "spring", stiffness: 140, damping: 16, delay: cascata ? k * .03 : 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={f.foto} alt="" className="h-full w-full object-cover" />
@@ -360,6 +380,13 @@ function Mosaico({ fotos, escurecer, cascata }: { fotos: Foto[]; escurecer?: boo
       ))}
     </div>
   );
+}
+
+/** Inclinação fixa por foto (de -2.5° a 2.5°), para o mosaico parecer fotos coladas à mão. */
+function giro(id: string) {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  return ((Math.abs(h) % 50) - 25) / 10;
 }
 
 function Holofote() {

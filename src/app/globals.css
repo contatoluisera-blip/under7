@@ -58,8 +58,18 @@ body { -webkit-font-smoothing: antialiased; font-family: var(--font-sans); }
     filter: drop-shadow(0 1px 0 rgba(0,0,0,.6));
   }
   .cromado-anima { animation: reflexo 5s linear infinite; }
+  /* metal cromado como fundo (para letreiros recortados por máscara) */
+  .metal {
+    background: linear-gradient(100deg, #8d8d94 0%, #f4f4f6 18%, #a9a9b0 30%, #ffffff 42%, #9d9da4 55%, #e9e9ed 70%, #7f7f86 85%, #d6d6dc 100%);
+    background-size: 200% 100%;
+    animation: reflexo 5s linear infinite;
+  }
   /* recorte de papel branco em volta das fotos (como a figura da arte) */
   .recorte { background: #f6f2ef; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 22px 50px -14px rgba(0,0,0,.55); }
+  /* borda direita de papel rasgado (faixa vertical) */
+  .rasgado-vertical { clip-path: polygon(0 0, 62% 0, 88% 3%, 55% 7%, 100% 12%, 70% 17%, 92% 23%, 58% 29%, 96% 35%, 66% 41%, 100% 48%, 60% 54%, 90% 60%, 64% 66%, 100% 72%, 58% 78%, 94% 84%, 66% 90%, 88% 95%, 60% 100%, 0 100%); }
+  /* moldura de vinheta e granulado sobre telas inteiras */
+  .vinheta { background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
   /* caixa preta com bordas rasgadas */
   .rasgado { clip-path: polygon(0 4%, 6% 0, 18% 3%, 31% 0, 47% 2%, 62% 0, 78% 3%, 92% 0, 100% 5%, 98% 30%, 100% 55%, 98% 80%, 100% 96%, 88% 100%, 72% 97%, 55% 100%, 39% 97%, 22% 100%, 8% 97%, 0 100%, 2% 72%, 0 47%, 2% 22%); }
 }
