@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Regras do mural Under Premium.
+// Troque os e-mails da lista EQUIPE pelos e-mails que vão moderar (os mesmos criados em Authentication).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function equipe() {
+      return request.auth != null
+        && request.auth.token.email in ['equipe@under7artes.com'];
+    }
+
+    function texto(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    match /homenagens/{id} {
+      // Telão e público só leem o que foi aprovado; a equipe lê tudo.
+      allow read: if resource.data.status == 'aprovado' || equipe();
+
+      // Qualquer pessoa com o link envia um recado, sempre com campos e tamanhos fixos.
+      allow create: if request.resource.data.keys().hasOnly(['foto', 'para', 'turma', 'autor', 'mensagem', 'evento', 'status', 'criadoEm'])
+        && request.resource.data.keys().hasAll(['foto', 'para', 'autor', 'evento', 'status', 'criadoEm'])
+        && request.resource.data.foto is string
+        && request.resource.data.foto.size() < 400000
+        && texto(request.resource.data.para, 40) && request.resource.data.para.size() > 0
+        && texto(request.resource.data.autor, 40) && request.resource.data.autor.size() > 0
+        && (!('mensagem' in request.resource.data) || texto(request.resource.data.mensagem, 160))
+        && (!('turma' in request.resource.data) || texto(request.resource.data.turma, 40))
+        && texto(request.resource.data.evento, 60)
+        && request.resource.data.criadoEm == request.time
+        && (request.resource.data.status == 'pendente'
+            || (request.resource.data.status == 'aprovado'
+                && get(/databases/$(database)/documents/config/$(request.resource.data.evento)).data.get('autoAprovar', false) == true));
+
+      // Só a equipe aprova, recusa ou apaga.
+      allow update, delete: if equipe();
+    }
+
+    match /config/{evento} {
+      allow read: if true;
+      allow write: if equipe();
+    }
+  }
+}

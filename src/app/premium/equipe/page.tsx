@@ -1,0 +1,195 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, ExternalLink, LogOut, Pause, Play, Radio, Trash2, Undo2, X } from "lucide-react";
+import clsx from "clsx";
+import { CONFIG_PADRAO, mural, type ConfigTelao, type Foto, type Modo, type Status } from "@/lib/mural";
+
+const ABAS: { id: Status; nome: string; vazio: string }[] = [
+  { id: "pendente", nome: "Para aprovar", vazio: "Nenhuma foto esperando aprovação." },
+  { id: "aprovado", nome: "No telão", vazio: "Nenhuma foto no telão ainda." },
+  { id: "recusado", nome: "Recusadas", vazio: "Nenhuma foto recusada." },
+];
+
+const MODOS: { id: Modo; nome: string; sub: string; icone: React.ReactNode }[] = [
+  { id: "aovivo", nome: "Ao vivo", sub: "QR + mosaico", icone: <Radio className="size-5" /> },
+  { id: "final", nome: "Final", sub: "Fotos + dedicatória", icone: <Play className="size-5" /> },
+  { id: "pausa", nome: "Pausa", sub: "Só a marca", icone: <Pause className="size-5" /> },
+];
+
+export default function Equipe() {
+  const [email, setEmail] = useState<string | null | undefined>(undefined);
+  const [fotos, setFotos] = useState<Foto[]>([]);
+  const [cfg, setCfg] = useState<ConfigTelao>(CONFIG_PADRAO);
+  const [aba, setAba] = useState<Status>("pendente");
+  const [erro, setErro] = useState("");
+
+  useEffect(() => mural().aoMudarLogin(setEmail), []);
+  useEffect(() => {
+    if (!email) return;
+    const api = mural();
+    const p1 = api.observarTodas(setFotos, () => setErro("Este e-mail não tem permissão para ver as fotos. Inclua-o nas regras do Firestore."));
+    const p2 = api.observarConfig(setCfg);
+    return () => { p1(); p2(); };
+  }, [email]);
+
+  const contagem = useMemo(() => Object.fromEntries(ABAS.map((a) => [a.id, fotos.filter((f) => f.status === a.id).length])) as Record<Status, number>, [fotos]);
+  const lista = useMemo(() => fotos.filter((f) => f.status === aba).sort((a, b) => (aba === "pendente" ? a.criadoEm - b.criadoEm : b.criadoEm - a.criadoEm)), [fotos, aba]);
+
+  const falhou = (e: unknown) => { console.error(e); setErro("Não consegui salvar. Confira a internet e se este e-mail é da equipe."); };
+  const salvar = (p: Partial<ConfigTelao>) => { setErro(""); mural().salvarConfig(p).catch(falhou); };
+  const mudar = (id: string, s: Status) => { setErro(""); mural().definirStatus(id, s).catch(falhou); };
+
+  if (email === undefined) return <main className="min-h-dvh bg-tinta grade" />;
+  if (!email) return <Login />;
+
+  return (
+    <main className="min-h-dvh bg-tinta grade pb-16">
+      <div className="mx-auto max-w-6xl px-4 pt-5">
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-3xl uppercase">Under <span className="font-sans font-black italic normal-case text-rosa">Premium</span> · equipe</h1>
+          <div className="flex items-center gap-3 text-sm text-cinza">
+            {email}
+            <button onClick={() => mural().sair()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-4 font-bold text-off"><LogOut className="size-4" /> Sair</button>
+          </div>
+        </header>
+
+        <section className="granulado relative mb-6 grid gap-4 overflow-hidden rounded-3xl bg-rosa-fundo p-4 text-tinta grade-escura sm:p-5">
+          <h2 className="text-sm font-extrabold">O que o telão mostra agora</h2>
+          <div className="grid grid-cols-3 gap-2">
+            {MODOS.map((m) => (
+              <button key={m.id} onClick={() => salvar({ modo: m.id, comando: Date.now() })}
+                className={clsx("relative grid min-h-20 justify-items-center gap-1 rounded-2xl p-2 text-center font-extrabold transition", cfg.modo === m.id ? "text-off" : "bg-tinta/10")}>
+                {cfg.modo === m.id && <motion.span layoutId="modo" className="absolute inset-0 rounded-2xl bg-tinta" transition={{ type: "spring", stiffness: 300, damping: 28 }} />}
+                <span className="relative">{m.icone}</span>
+                <span className="relative">{m.nome}</span>
+                <span className="relative text-[11px] font-semibold opacity-70">{m.sub}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2">
+              <input type="checkbox" checked={cfg.autoAprovar} onChange={(e) => salvar({ autoAprovar: e.target.checked })} className="size-5 accent-tinta" />
+              Aprovar tudo automaticamente
+            </label>
+            <a href="/premium/telao" target="_blank" className="inline-flex items-center gap-1 underline underline-offset-4">Abrir telão <ExternalLink className="size-3.5" /></a>
+            <a href="/premium" target="_blank" className="inline-flex items-center gap-1 underline underline-offset-4">Página dos pais <ExternalLink className="size-3.5" /></a>
+          </div>
+          <Textos cfg={cfg} onSalvar={salvar} />
+        </section>
+
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {ABAS.map((a) => (
+            <button key={a.id} onClick={() => setAba(a.id)} className={clsx("relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-extrabold", aba === a.id ? "text-tinta" : "bg-white/10")}>
+              {aba === a.id && <motion.span layoutId="aba" className="absolute inset-0 rounded-full bg-off" transition={{ type: "spring", stiffness: 300, damping: 28 }} />}
+              <span className="relative">{a.nome}</span>
+              <span className="relative rounded-full bg-rosa px-2 text-xs text-tinta">{contagem[a.id]}</span>
+            </button>
+          ))}
+          {aba === "pendente" && lista.length > 1 && (
+            <button onClick={() => lista.forEach((f) => mudar(f.id, "aprovado"))} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-lima px-4 font-extrabold text-tinta">
+              <Check className="size-4" /> Aprovar todas
+            </button>
+          )}
+        </div>
+        {erro && <p role="alert" className="mb-3 font-semibold text-[#ff8a8a]">{erro}</p>}
+
+        <motion.div layout className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-3">
+          <AnimatePresence mode="popLayout">
+            {lista.map((f) => (
+              <motion.article key={f.id} layout initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .8 }}
+                className="grid grid-rows-[auto_1fr_auto] overflow-hidden rounded-2xl bg-palco">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.foto} alt={`Selfie de ${f.autor}`} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                <div className="grid content-start gap-1 px-3 pt-3">
+                  <p className="text-xs font-bold text-rosa">{f.autor} veio assistir</p>
+                  <p className="font-extrabold leading-tight [overflow-wrap:anywhere]">{f.para}</p>
+                  {f.mensagem && <p className="text-sm text-off/80 [overflow-wrap:anywhere]">{f.mensagem}</p>}
+                  <p className="text-xs text-cinza">{new Date(f.criadoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-2 p-3">
+                  {f.status !== "aprovado"
+                    ? <Acao cor="lima" onClick={() => mudar(f.id, "aprovado")}><Check className="size-4" /> Aprovar</Acao>
+                    : <Acao cor="neutro" onClick={() => mudar(f.id, "pendente")}><Undo2 className="size-4" /> Tirar</Acao>}
+                  {f.status !== "recusado"
+                    ? <Acao cor="perigo" onClick={() => mudar(f.id, "recusado")}><X className="size-4" /> Recusar</Acao>
+                    : <Acao cor="perigo" onClick={() => mural().apagar(f.id).catch(falhou)}><Trash2 className="size-4" /> Apagar</Acao>}
+                </div>
+              </motion.article>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+        {!lista.length && <p className="py-16 text-center text-cinza">{ABAS.find((a) => a.id === aba)!.vazio}</p>}
+      </div>
+    </main>
+  );
+}
+
+function Textos({ cfg, onSalvar }: { cfg: ConfigTelao; onSalvar: (p: Partial<ConfigTelao>) => void }) {
+  const [aberto, setAberto] = useState(false);
+  const [t, setT] = useState(cfg);
+  const [salvo, setSalvo] = useState(false);
+  useEffect(() => { if (!aberto) setT(cfg); }, [cfg, aberto]);
+  const campo = (k: keyof ConfigTelao, rotulo: string, max: number, area = false) => (
+    <label className="grid gap-1 text-sm font-bold">
+      {rotulo}
+      {area
+        ? <textarea value={String(t[k] ?? "")} maxLength={max} rows={3} onChange={(e) => setT({ ...t, [k]: e.target.value })} className="rounded-xl bg-white px-3 py-2 text-base font-normal outline-none focus:ring-2 focus:ring-tinta" />
+        : <input value={String(t[k] ?? "")} maxLength={max} onChange={(e) => setT({ ...t, [k]: e.target.value })} className="min-h-11 rounded-xl bg-white px-3 text-base font-normal outline-none focus:ring-2 focus:ring-tinta" />}
+    </label>
+  );
+  return (
+    <div className="rounded-2xl bg-tinta/10">
+      <button onClick={() => setAberto(!aberto)} className="flex min-h-12 w-full items-center justify-between px-4 text-sm font-extrabold">
+        Textos do telão <span>{aberto ? "–" : "+"}</span>
+      </button>
+      <AnimatePresence initial={false}>
+        {aberto && (
+          <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
+            <div className="grid gap-3 px-4 pb-4">
+              {campo("titulo", "Título", 40)}
+              {campo("chamada", "Chamada ao lado do QR Code", 90)}
+              {campo("dedicatoria", "Dedicatória final", 280, true)}
+              {campo("assinatura", "Assinatura", 50)}
+              <button onClick={() => { onSalvar({ titulo: t.titulo.trim(), chamada: t.chamada.trim(), dedicatoria: t.dedicatoria.trim(), assinatura: t.assinatura.trim() }); setSalvo(true); setTimeout(() => setSalvo(false), 1500); }}
+                className="min-h-12 rounded-full bg-tinta font-extrabold text-off">{salvo ? "Salvo" : "Salvar textos"}</button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Acao({ cor, children, onClick }: { cor: "lima" | "perigo" | "neutro"; children: React.ReactNode; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className={clsx("inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-2 text-sm font-extrabold transition active:scale-95",
+      cor === "lima" && "bg-lima text-tinta", cor === "perigo" && "bg-[#ff5a5a] text-tinta", cor === "neutro" && "border border-white/25 text-off")}>
+      {children}
+    </button>
+  );
+}
+
+function Login() {
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  return (
+    <main className="grid min-h-dvh place-items-center bg-tinta grade px-4">
+      <motion.form initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 22 }}
+        onSubmit={async (e) => {
+          e.preventDefault(); setErro(""); setEnviando(true);
+          try { await mural().entrar(email.trim(), senha); } catch { setErro("E-mail ou senha incorretos."); } finally { setEnviando(false); }
+        }}
+        className="grid w-full max-w-sm gap-4 rounded-3xl bg-palco p-7">
+        <h1 className="font-display text-4xl uppercase leading-none">Equipe<br /><span className="font-sans font-black italic normal-case text-rosa">Under Premium</span></h1>
+        <label className="grid gap-1 text-sm font-bold">E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required className="min-h-12 rounded-xl bg-off px-3 text-base font-normal text-tinta outline-none focus:ring-2 focus:ring-rosa" /></label>
+        <label className="grid gap-1 text-sm font-bold">Senha<input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" required className="min-h-12 rounded-xl bg-off px-3 text-base font-normal text-tinta outline-none focus:ring-2 focus:ring-rosa" /></label>
+        {erro && <p role="alert" className="font-semibold text-[#ff8a8a]">{erro}</p>}
+        <button disabled={enviando} className="min-h-12 rounded-full bg-rosa font-extrabold text-tinta disabled:opacity-50">{enviando ? "Entrando…" : "Entrar"}</button>
+      </motion.form>
+    </main>
+  );
+}
