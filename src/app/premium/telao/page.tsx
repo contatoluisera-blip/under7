@@ -125,7 +125,7 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
 
       <div className="relative overflow-hidden bg-palco">
         <Holofote />
-        <div className="absolute inset-x-0 top-0 bottom-[5vh]"><Mosaico fotos={fotos} escurecer={!!destaque} /></div>
+        <div className="absolute left-[1.4vw] right-0 top-0 bottom-[5vh]"><Mosaico fotos={fotos} escurecer={!!destaque} /></div>
         <ReflexosDisco quantidade={90} className="z-[5] opacity-80 mix-blend-screen" />
         <AnimatePresence mode="wait">
           {destaque && <CartaoDestaque key={destaque.id} f={destaque} />}
@@ -416,21 +416,37 @@ function Pausa({ cfg }: { cfg: ConfigTelao }) {
 
 /* ====================== peças ====================== */
 
-/** Mosaico que ocupa a área inteira com fotos 4:5; cada foto nova entra girando. */
+/**
+ * Mosaico que ocupa a área inteira com fotos 4:5; cada foto nova entra girando.
+ * Escolhe o maior tamanho que cabe para todas, com espaços menores quando há muitas.
+ * Se nem no tamanho mínimo legível couberem todas (centenas), mostra as mais recentes que cabem.
+ * As linhas ficam centralizadas, então a última linha incompleta não fica torta.
+ */
 function Mosaico({ fotos, escurecer, cascata }: { fotos: Foto[]; escurecer?: boolean; cascata?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [grid, setGrid] = useState({ cols: 1, w: 0 });
+  const [grid, setGrid] = useState({ w: 0, gap: 8, cabe: Infinity, larg: 0 });
   useEffect(() => {
     const el = ref.current; if (!el) return;
     const medir = () => {
-      const n = Math.max(fotos.length, 1), W = el.clientWidth - 24, H = el.clientHeight - 24, gap = 8;
+      const n = Math.max(fotos.length, 1);
+      const gap = n > 120 ? 4 : n > 60 ? 6 : 8;
+      const pad = 2 * Math.max(12, el.clientWidth * .015);
+      const W = el.clientWidth - pad, H = el.clientHeight - pad;
+      const minW = Math.max(46, H * .072); // menor foto que ainda se reconhece no telão
+      const ajuste = (cols: number, rows: number) => Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * 0.8);
       let melhor = { cols: 1, w: 0 };
       for (let cols = 1; cols <= n; cols++) {
-        const rows = Math.ceil(n / cols);
-        const w = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * 0.8);
+        const w = ajuste(cols, Math.ceil(n / cols));
         if (w > melhor.w) melhor = { cols, w };
       }
-      setGrid({ cols: melhor.cols, w: Math.floor(melhor.w) });
+      if (melhor.w >= minW) {
+        setGrid({ w: Math.floor(melhor.w), gap, cabe: Infinity, larg: melhor.cols * Math.floor(melhor.w) + (melhor.cols - 1) * gap });
+      } else {
+        const cols = Math.max(1, Math.floor((W + gap) / (minW + gap)));
+        const rows = Math.max(1, Math.floor((H + gap) / (minW * 1.25 + gap)));
+        const w = Math.floor(ajuste(cols, rows));
+        setGrid({ w, gap, cabe: cols * rows, larg: cols * w + (cols - 1) * gap });
+      }
     };
     medir();
     const ro = new ResizeObserver(medir);
@@ -438,17 +454,22 @@ function Mosaico({ fotos, escurecer, cascata }: { fotos: Foto[]; escurecer?: boo
     return () => ro.disconnect();
   }, [fotos.length]);
 
+  const visiveis = fotos.length > grid.cabe ? fotos.slice(-grid.cabe) : fotos;
+  const pequeno = grid.w < 90;
+
   return (
-    <div ref={ref} className={`absolute inset-0 grid content-center justify-center gap-2 p-3 transition-[filter] duration-700 ${escurecer ? "brightness-[.32] saturate-[.8]" : ""}`}
-      style={{ gridTemplateColumns: `repeat(${grid.cols}, ${grid.w}px)`, gridAutoRows: `${Math.floor(grid.w * 1.25)}px` }}>
-      {grid.w > 0 && fotos.map((f, k) => (
-        <motion.div key={f.id} layout className="overflow-hidden rounded-[.3vw] bg-off p-[3px] shadow-[0_.4vw_.8vw_rgba(0,0,0,.5)]"
-          initial={{ opacity: 0, scale: .4, rotate: -10 }} animate={{ opacity: 1, scale: 1, rotate: giro(f.id) }}
-          transition={{ type: "spring", stiffness: 140, damping: 16, delay: cascata ? k * .03 : 0 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={f.foto} alt="" className="h-full w-full object-cover" />
-        </motion.div>
-      ))}
+    <div ref={ref} className={`absolute inset-0 flex items-center justify-center transition-[filter] duration-700 ${escurecer ? "brightness-[.32] saturate-[.8]" : ""}`}>
+      <div className="flex flex-wrap content-center justify-center" style={{ gap: grid.gap, width: grid.larg || undefined }}>
+        {grid.w > 0 && visiveis.map((f, k) => (
+          <motion.div key={f.id} layout className={`shrink-0 overflow-hidden bg-off ${pequeno ? "rounded-[2px] p-[2px] shadow-[0_.2vw_.4vw_rgba(0,0,0,.5)]" : "rounded-[.3vw] p-[3px] shadow-[0_.4vw_.8vw_rgba(0,0,0,.5)]"}`}
+            style={{ width: grid.w, height: Math.floor(grid.w * 1.25) }}
+            initial={{ opacity: 0, scale: .4, rotate: -10 }} animate={{ opacity: 1, scale: 1, rotate: giro(f.id) * (pequeno ? .6 : 1) }}
+            transition={{ type: "spring", stiffness: 140, damping: 16, delay: cascata ? Math.min(k * .03, 2) : 0 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={f.foto} alt="" decoding="async" className="h-full w-full object-cover" />
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 }
