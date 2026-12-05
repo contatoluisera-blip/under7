@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Camera, Check, ExternalLink, Layers, LogOut, Pause, Pencil, Play, Plus, Radio, Trash2, Undo2, X } from "lucide-react";
+import { Camera, Check, ExternalLink, Images, Layers, LogOut, Music, Pause, Pencil, Play, Plus, Radio, Trash2, Undo2, X } from "lucide-react";
 import clsx from "clsx";
 import { MarcaMini } from "@/components/marca";
 import { CONFIG_PADRAO, mural, novoIdSessao, sessaoDa, type ConfigTelao, type Foto, type Modo, type Sessao, type Status } from "@/lib/mural";
@@ -19,6 +19,8 @@ const MODOS: { id: Modo; nome: string; sub: string; icone: React.ReactNode }[] =
   { id: "aovivo", nome: "Ao vivo", sub: "QR + mosaico", icone: <Radio className="size-5" /> },
   { id: "final", nome: "Final", sub: "Fotos + dedicatória", icone: <Play className="size-5" /> },
   { id: "pausa", nome: "Pausa", sub: "Só a marca", icone: <Pause className="size-5" /> },
+  { id: "fotos", nome: "Fotos oficiais", sub: "QR das fotos", icone: <Images className="size-5" /> },
+  { id: "musica", nome: "Música", sub: "QR do Spotify", icone: <Music className="size-5" /> },
 ];
 
 export default function Equipe() {
@@ -69,7 +71,7 @@ export default function Equipe() {
 
         <section className="papel granulado relative mb-6 grid gap-4 overflow-hidden rounded-3xl p-4 text-tinta sm:p-5">
           <h2 className="text-sm font-extrabold">O que o telão mostra agora</h2>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {MODOS.map((m) => (
               <button key={m.id} onClick={() => salvar({ modo: m.id, comando: Date.now() })}
                 className={clsx("relative grid min-h-20 justify-items-center gap-1 rounded-2xl p-2 text-center font-extrabold transition", cfg.modo === m.id ? "text-off" : "bg-tinta/10")}>
@@ -87,7 +89,7 @@ export default function Equipe() {
             </label>
             <a href="/premium/telao" target="_blank" className="inline-flex items-center gap-1 underline underline-offset-4">Abrir telão <ExternalLink className="size-3.5" /></a>
             <a href="/premium" target="_blank" className="inline-flex items-center gap-1 underline underline-offset-4">Página dos pais <ExternalLink className="size-3.5" /></a>
-            <a href="/premium/divulgacao" target="_blank" className="inline-flex items-center gap-1 underline underline-offset-4">Tela das fotos oficiais <ExternalLink className="size-3.5" /></a>
+            <a href="/premium/fotos" target="_blank" className="inline-flex items-center gap-1 underline underline-offset-4">Página das fotos oficiais <ExternalLink className="size-3.5" /></a>
           </div>
           <Textos cfg={cfg} onSalvar={salvar} />
         </section>

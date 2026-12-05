@@ -10,7 +10,7 @@ import { auth, db } from "./firebase";
 export const EVENTO = "under-premium-2026";
 
 export type Status = "pendente" | "aprovado" | "recusado";
-export type Modo = "aovivo" | "final" | "pausa";
+export type Modo = "aovivo" | "final" | "pausa" | "fotos" | "musica";
 
 export interface Foto {
   id: string;

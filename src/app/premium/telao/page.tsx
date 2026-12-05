@@ -5,6 +5,8 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "
 import { QRCodeSVG } from "qrcode.react";
 import { ReflexosDisco } from "@/components/reflexos-disco";
 import { CONFIG_PADRAO, daSessao, mural, type ConfigTelao, type Foto, type Modo } from "@/lib/mural";
+import { TelaFotos } from "@/components/tela-fotos";
+import { TelaMusica } from "@/components/tela-musica";
 import { Brilho, Escorrido, Explosao, Faixa, Fita, GloboDisco, LogoPremium, MarcaMini, SeloData, Spray } from "@/components/marca";
 
 const TEMPO = 6500; // ms por destaque no telão ao vivo
@@ -15,6 +17,7 @@ export default function Telao() {
   const [cfg, setCfg] = useState<ConfigTelao>(CONFIG_PADRAO);
   const [modoLocal, setModoLocal] = useState<Modo | null>(null);
   const [urlPais, setUrlPais] = useState("");
+  const [urlFotos, setUrlFotos] = useState("");
   const [ocioso, setOcioso] = useState(false);
   const ultimoComando = useRef<number | undefined>(undefined);
   // ?sessao=<id> fixa uma sessão neste telão; sem isso, segue a sessão ativa da equipe
@@ -28,6 +31,7 @@ export default function Telao() {
     const q = new URLSearchParams(location.search).get("qr");
     setSessaoFixa(new URLSearchParams(location.search).get("sessao") ?? "");
     setUrlPais(q && /^https:\/\//.test(q) ? q : `${location.origin}/premium`);
+    setUrlFotos(`${location.origin}/premium/fotos`);
     const api = mural();
     const p1 = api.observarAprovadas(setFotos, (e) => console.error(e));
     const p2 = api.observarConfig((c) => {
@@ -48,6 +52,8 @@ export default function Telao() {
       if (k === "1") setModoLocal("aovivo");
       if (k === "2") setModoLocal("final");
       if (k === "3") setModoLocal("pausa");
+      if (k === "4") setModoLocal("fotos");
+      if (k === "5") setModoLocal("musica");
     };
     acordar();
     window.addEventListener("mousemove", acordar);
@@ -62,9 +68,11 @@ export default function Telao() {
         {modo === "aovivo" && <AoVivo key={"v" + sessao} fotos={ordenadas} cfg={cfg} url={urlPais} />}
         {modo === "final" && <Final key={"f" + sessao} fotos={ordenadas} cfg={cfg} />}
         {modo === "pausa" && <Pausa key="p" cfg={cfg} />}
+        {modo === "fotos" && <TelaFotos key="o" cfg={cfg} url={urlFotos} />}
+        {modo === "musica" && <TelaMusica key="m" />}
       </AnimatePresence>
       <div className={`fixed bottom-3 right-3 z-50 rounded-xl bg-black/80 px-4 py-2 text-xs leading-6 text-off transition-opacity duration-500 ${ocioso ? "opacity-0" : "opacity-100"}`}>
-        <Kbd>F</Kbd> tela cheia · <Kbd>1</Kbd> ao vivo <Kbd>2</Kbd> final <Kbd>3</Kbd> pausa
+        <Kbd>F</Kbd> tela cheia · <Kbd>1</Kbd> ao vivo <Kbd>2</Kbd> final <Kbd>3</Kbd> pausa <Kbd>4</Kbd> fotos oficiais <Kbd>5</Kbd> música
         <br />No final: <Kbd>espaço</Kbd> pausar · <Kbd>←</Kbd><Kbd>→</Kbd> voltar/avançar · <Kbd>R</Kbd> recomeçar
       </div>
     </main>

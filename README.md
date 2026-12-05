@@ -28,6 +28,12 @@ Na página da equipe, em **Sessões do espetáculo**, crie uma sessão para cada
 - `/premium/telao?sessao=<id>` fixa um telão numa sessão, independente da ativa.
 - A sessão é gravada no campo `turma` da foto, que as regras do Firestore já aceitavam: não é preciso republicar as regras.
 
+### Música do Under7
+
+- `/premium/musica`: tela do lançamento *Los Callejeros* (UNDER7) com QR direto para o Spotify. Tecla `F` = tela cheia.
+- No telão, é o modo **Música** (botão na equipe ou tecla `5`). A tela das fotos oficiais é o modo **Fotos oficiais** (tecla `4`).
+- Link, título e capa ficam em `src/lib/musica.ts` e `public/musica/`.
+
 ### Fotos oficiais
 
 - `/premium/divulgacao`: tela para o telão (num momento à parte), com QR para a página das fotos. Tecla `F` = tela cheia.
