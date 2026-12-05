@@ -18,6 +18,30 @@ Site da Under7 Escola de Artes: Next.js 16, Tailwind 4, Framer Motion, Firebase 
 
 **Modo demonstração:** acrescente `?demo` a qualquer rota (ex.: `/premium/telao?demo=40`) para ver com fotos de exemplo, sem ler nem gravar no Firebase. Qualquer e-mail entra na equipe em modo demo.
 
+## Estúdio Under7: pré-agendamento
+
+Site separado para quem quer alugar o estúdio por hora (ensaio fotográfico, vídeo/conteúdo para redes, portfólio de aluno). É um **pedido de horário**, não uma reserva: a equipe confirma pelo WhatsApp.
+
+| Rota | Quem usa |
+|---|---|
+| `/estudio` | Público: escolhe o tipo de sessão, a duração, o dia e o horário numa agenda, o número de pessoas, vê a estimativa e deixa nome, WhatsApp, e-mail (opcional), se é aluno(a) e uma observação |
+| `/estudio/equipe` | Equipe (mesmo login do Firebase): pedidos do mais novo para o mais antigo, filtro por status, **Chamar no WhatsApp** com mensagem pronta (marca o pedido como "Em conversa"), **Confirmar** (ocupa o horário na agenda pública), Perdido, apagar dados, ajustes de preço/horários/mensagem, bloqueio manual de horários e limpeza LGPD |
+| `/privacidade` | Política de Privacidade (LGPD) |
+
+**Modo demonstração:** `/estudio?demo` e `/estudio/equipe?demo` funcionam com dados de exemplo só na memória (preço de exemplo R$ 150/h; qualquer e-mail entra na equipe).
+
+**Firestore**
+- `agendamentos/{id}`: um documento por pedido, com `finalidade`, `data` (AAAA-MM-DD), `inicio` e `duracao` (horas cheias), `pessoas`, `estimativa`, `nome`, `whatsapp` (só dígitos, DDD + número), `email?`, `aluno`, `observacao?`, `consentimento` (sempre `true`), `marketing`, `politicaVersao`, `consentimentoEm`, `status` (`novo` | `contatado` | `confirmado` | `perdido`) e `criadoEm`. O público só cria; só a equipe lê, muda e apaga.
+- `estudio-ocupado/{id}`: só `data`, `inicio` e `fim`, sem nenhum dado pessoal. Leitura pública, para a agenda acinzentar o que já está reservado. A equipe grava ao confirmar um pedido (o id é o mesmo do pedido) ou num bloqueio manual (`bloq-…`).
+- `config/estudio`: `precoHora` (0 mostra "sob consulta"), `funcionamento` (`dom`…`sab`, cada um com `aberto`, `abre`, `fecha` em horas cheias), `duracaoMin`, `duracaoMax`, `antecedenciaHoras`, `diasAFrente`, `maxPessoas` e `textoWhatsApp` (aceita `{nome} {finalidade} {data} {horario} {duracao} {pessoas} {valor}`). É criado ao salvar o painel "Preço, horários e mensagem" na página da equipe; sem ele valem os padrões de `src/lib/estudio-base.ts`. Horários sempre no fuso de Brasília.
+
+**Antes de divulgar**
+1. **Publique as regras novas:** copie o `firestore.rules` inteiro no console do Firebase (Firestore → Regras) e publique. O bloco do estúdio foi acrescentado no fim; as regras do mural continuam iguais. Confira que os e-mails reais da equipe estão em `equipe()` no console (no repositório fica só o exemplo).
+2. **Preencha a política:** em `src/app/privacidade/page.tsx`, troque os trechos em amarelo (razão social, CNPJ, endereço e contato do encarregado/DPO). Se mudar o texto depois, atualize `POLITICA_VERSAO` e `POLITICA_DATA` em `src/lib/estudio-base.ts`.
+3. **Defina o preço e os horários** em `/estudio/equipe` → "Preço, horários e mensagem".
+
+**LGPD, resumo do que o site faz:** coleta só os campos acima; caixa de consentimento obrigatória e desmarcada, com finalidade e link para a política; caixa separada e opcional para promoções; versão da política e horário do aceite gravados pelo servidor em cada pedido; aviso curto ao lado do formulário; sem cookies de rastreamento, sem analytics e sem dados na URL; agenda pública sem dados pessoais; botão para apagar os dados de uma pessoa e limpeza dos pedidos não convertidos com mais de 6 meses.
+
 ## Rodar
 
 ```bash

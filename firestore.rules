@@ -41,5 +41,60 @@ service cloud.firestore {
       allow read: if true;
       allow write: if equipe();
     }
+
+    // ======================================================================
+    // Estúdio Under7: pré-agendamento (/estudio). Acrescentado depois do mural;
+    // as regras acima continuam iguais. A equipe é a mesma função equipe().
+    // config/estudio já está coberto por /config/{evento}: leitura pública, só a equipe grava.
+    // ======================================================================
+
+    // Pedido público: campos fixos, tipos e tamanhos limitados. LGPD: consentimento obrigatório (true),
+    // promoções à parte (marketing), versão da política e horário do aceite gravados pelo servidor.
+    function agendamentoValido(d) {
+      return d.keys().hasOnly(['finalidade', 'data', 'inicio', 'duracao', 'pessoas', 'estimativa',
+                               'nome', 'whatsapp', 'email', 'aluno', 'observacao',
+                               'consentimento', 'marketing', 'politicaVersao', 'consentimentoEm',
+                               'status', 'criadoEm'])
+        && d.keys().hasAll(['finalidade', 'data', 'inicio', 'duracao', 'pessoas', 'estimativa',
+                            'nome', 'whatsapp', 'aluno',
+                            'consentimento', 'marketing', 'politicaVersao', 'consentimentoEm',
+                            'status', 'criadoEm'])
+        && d.finalidade in ['ensaio', 'video', 'portfolio']
+        && d.data is string && d.data.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && d.inicio is int && d.inicio >= 0 && d.inicio <= 23
+        && d.duracao is int && d.duracao >= 1 && d.duracao <= 12
+        && d.inicio + d.duracao <= 24
+        && d.pessoas is int && d.pessoas >= 1 && d.pessoas <= 30
+        && d.estimativa is number && d.estimativa >= 0 && d.estimativa <= 100000
+        && texto(d.nome, 80) && d.nome.size() >= 2
+        && d.whatsapp is string && d.whatsapp.matches('^[1-9][1-9][0-9]{8,9}$')
+        && (!('email' in d) || (texto(d.email, 120) && d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')))
+        && d.aluno is bool
+        && (!('observacao' in d) || texto(d.observacao, 500))
+        && d.consentimento == true
+        && d.marketing is bool
+        && texto(d.politicaVersao, 20) && d.politicaVersao.size() > 0
+        && d.consentimentoEm == request.time
+        && d.status == 'novo'
+        && d.criadoEm == request.time;
+    }
+
+    match /agendamentos/{id} {
+      // O público só cria um pedido (não lê nem os próprios); a equipe lê, atualiza e apaga.
+      allow create: if agendamentoValido(request.resource.data);
+      allow read, update, delete: if equipe();
+    }
+
+    match /estudio-ocupado/{id} {
+      // Só data e horas, sem dado pessoal: a agenda pública mostra o que já está reservado.
+      allow read: if true;
+      allow create, update: if equipe()
+        && request.resource.data.keys().hasOnly(['data', 'inicio', 'fim'])
+        && request.resource.data.data is string && request.resource.data.data.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.inicio is int && request.resource.data.fim is int
+        && request.resource.data.inicio >= 0 && request.resource.data.fim <= 24
+        && request.resource.data.inicio < request.resource.data.fim;
+      allow delete: if equipe();
+    }
   }
 }

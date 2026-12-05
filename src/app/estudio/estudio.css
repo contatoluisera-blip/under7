@@ -1,0 +1,38 @@
+/* Estúdio Under7: estilos próprios das rotas /estudio e /privacidade (classes com prefixo "estudio-").
+   Ficam na camada "components" para que as classes utilitárias do Tailwind continuem valendo por cima. */
+@layer components {
+
+/* faixa de dias: rolagem horizontal com encaixe e sem barra visível */
+.estudio-dias {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+}
+.estudio-dias::-webkit-scrollbar { display: none; }
+.estudio-dias > * { scroll-snap-align: start; }
+
+/* horário ocupado: listras diagonais */
+.estudio-ocupado {
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 6px, transparent 6px 12px);
+}
+
+/* holofote rosa atrás do topo */
+.estudio-holofote {
+  background:
+    radial-gradient(60% 50% at 80% 0%, rgba(243,127,156,.35), transparent 70%),
+    radial-gradient(50% 40% at 0% 30%, rgba(232,36,47,.18), transparent 70%);
+}
+
+/* texto longo da política */
+.estudio-texto h2 { font-family: var(--font-display); text-transform: uppercase; font-size: 1.6rem; line-height: 1.05; margin-top: 2.25rem; color: var(--color-off); }
+.estudio-texto h3 { font-weight: 800; margin-top: 1.25rem; color: var(--color-off); }
+.estudio-texto p, .estudio-texto li { color: color-mix(in srgb, var(--color-off) 80%, transparent); line-height: 1.65; }
+.estudio-texto p { margin-top: .75rem; }
+.estudio-texto ul { margin-top: .75rem; padding-left: 1.2rem; list-style: disc; display: grid; gap: .4rem; }
+.estudio-texto li::marker { color: var(--color-rosa); }
+.estudio-texto a { color: var(--color-rosa); text-decoration: underline; text-underline-offset: 3px; }
+.estudio-texto strong { color: var(--color-off); }
+.estudio-texto .preencher { background: #ffe066; color: var(--color-tinta); padding: 0 .3em; border-radius: .25em; font-weight: 800; }
+
+}
