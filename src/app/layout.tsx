@@ -9,8 +9,8 @@ const marker = Permanent_Marker({ weight: "400", subsets: ["latin"], variable: "
 const pincel = Caveat_Brush({ weight: "400", subsets: ["latin"], variable: "--font-pincel", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Under7 Escola de Artes",
-  description: "Danças urbanas, teatro e cinema de bolso em Águas Claras, DF.",
+  title: "Under7 Premium",
+  description: "Under Premium · 5 de dezembro · SEST SENAT DF. Mande sua foto para o telão.",
 };
 
 export const viewport: Viewport = { themeColor: "#f5c3cf", width: "device-width", initialScale: 1 };
