@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { ReflexosDisco } from "@/components/reflexos-disco";
-import { CONFIG_PADRAO, mural, type ConfigTelao, type Foto, type Modo } from "@/lib/mural";
+import { CONFIG_PADRAO, daSessao, mural, type ConfigTelao, type Foto, type Modo } from "@/lib/mural";
 import { Brilho, Escorrido, Explosao, Faixa, Fita, GloboDisco, LogoPremium, MarcaMini, SeloData, Spray } from "@/components/marca";
 
 const TEMPO = 6500; // ms por destaque no telão ao vivo
@@ -17,12 +17,16 @@ export default function Telao() {
   const [urlPais, setUrlPais] = useState("");
   const [ocioso, setOcioso] = useState(false);
   const ultimoComando = useRef<number | undefined>(undefined);
+  // ?sessao=<id> fixa uma sessão neste telão; sem isso, segue a sessão ativa da equipe
+  const [sessaoFixa, setSessaoFixa] = useState("");
 
   const modo: Modo = modoLocal ?? cfg.modo;
-  const ordenadas = useMemo(() => [...fotos].sort((a, b) => a.criadoEm - b.criadoEm), [fotos]);
+  const sessao = sessaoFixa || cfg.sessaoAtiva;
+  const ordenadas = useMemo(() => [...daSessao(fotos, cfg, sessao)].sort((a, b) => a.criadoEm - b.criadoEm), [fotos, cfg, sessao]);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("qr");
+    setSessaoFixa(new URLSearchParams(location.search).get("sessao") ?? "");
     setUrlPais(q && /^https:\/\//.test(q) ? q : `${location.origin}/premium`);
     const api = mural();
     const p1 = api.observarAprovadas(setFotos, (e) => console.error(e));
@@ -54,8 +58,9 @@ export default function Telao() {
   return (
     <main className={`fixed inset-0 overflow-hidden bg-tinta ${ocioso ? "cursor-none" : ""}`}>
       <AnimatePresence mode="wait">
-        {modo === "aovivo" && <AoVivo key="v" fotos={ordenadas} cfg={cfg} url={urlPais} />}
-        {modo === "final" && <Final key="f" fotos={ordenadas} cfg={cfg} />}
+        {/* trocar de sessão remonta a tela: o mosaico e o final começam do zero com as fotos da nova sessão */}
+        {modo === "aovivo" && <AoVivo key={"v" + sessao} fotos={ordenadas} cfg={cfg} url={urlPais} />}
+        {modo === "final" && <Final key={"f" + sessao} fotos={ordenadas} cfg={cfg} />}
         {modo === "pausa" && <Pausa key="p" cfg={cfg} />}
       </AnimatePresence>
       <div className={`fixed bottom-3 right-3 z-50 rounded-xl bg-black/80 px-4 py-2 text-xs leading-6 text-off transition-opacity duration-500 ${ocioso ? "opacity-0" : "opacity-100"}`}>

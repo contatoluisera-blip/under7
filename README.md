@@ -18,6 +18,22 @@ Site da Under7 Escola de Artes: Next.js 16, Tailwind 4, Framer Motion, Firebase 
 
 **Modo demonstração:** acrescente `?demo` a qualquer rota (ex.: `/premium/telao?demo=40`) para ver com fotos de exemplo, sem ler nem gravar no Firebase. Qualquer e-mail entra na equipe em modo demo.
 
+### Sessões do espetáculo
+
+Na página da equipe, em **Sessões do espetáculo**, crie uma sessão para cada apresentação (ex.: "1ª sessão · 15h").
+- A **sessão ativa** recebe as selfies novas e é a única que aparece no telão (ao vivo e final). Trocar a sessão ativa reinicia o telão com as fotos dela.
+- Cada foto mostra a sessão a que pertence; dá para mover uma foto para outra sessão se ela caiu na errada. Fotos sem sessão aparecem no filtro "Sem sessão".
+- Renomear e remover sessões também é por lá. Remover não apaga fotos: elas ficam "Sem sessão".
+- Sem nenhuma sessão criada, tudo funciona como antes (todas as fotos juntas).
+- `/premium/telao?sessao=<id>` fixa um telão numa sessão, independente da ativa.
+- A sessão é gravada no campo `turma` da foto, que as regras do Firestore já aceitavam: não é preciso republicar as regras.
+
+### Fotos oficiais
+
+- `/premium/divulgacao`: tela para o telão (num momento à parte), com QR para a página das fotos. Tecla `F` = tela cheia.
+- `/premium/fotos`: página aberta pelo QR, com um botão por sessão. Enquanto a sessão não tem link, aparece "Em breve".
+- Os links (Drive, álbum…) são preenchidos em cada sessão, no painel da equipe, e podem ser colocados depois do espetáculo. O texto da tela fica em "Textos e ajustes do telão".
+
 ## Rodar
 
 ```bash
