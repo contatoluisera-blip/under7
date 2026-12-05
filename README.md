@@ -29,7 +29,7 @@ npm run dev                   # http://localhost:3020
 ## Firebase
 
 - **Firestore:** as fotos ficam na coleção `homenagens` (cerca de 100 KB cada, reduzidas no celular) e a configuração do telão em `config/under-premium-2026`. Não usa Storage.
-- **Regras:** `firestore.rules`. Troque o e-mail da lista `equipe()` pelos e-mails dos moderadores e publique no console.
+- **Regras:** `firestore.rules`, publicadas no console. A equipe é qualquer conta criada em Authentication → Add user; mantenha desligado "Enable create (sign-up)" em Authentication → Settings → User actions. Para incluir ou tirar alguém, basta criar ou apagar o usuário.
 - **Authentication:** login por E-mail/senha, com um usuário por moderador. Adicione o domínio do Netlify em Domínios autorizados.
 
 ## Netlify

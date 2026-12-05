@@ -1,13 +1,15 @@
 rules_version = '2';
 
 // Regras do mural Under Premium.
-// Troque os e-mails da lista EQUIPE pelos e-mails que vão moderar (os mesmos criados em Authentication).
+// Equipe = qualquer conta de e-mail e senha criada no console do Firebase (Authentication → Add user).
+// IMPORTANTE: em Authentication → Settings → User actions, deixe DESMARCADO "Enable create (sign-up)".
+// Assim ninguém cria conta sozinho e só quem foi cadastrado no console tem acesso de equipe.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function equipe() {
       return request.auth != null
-        && request.auth.token.email in ['equipe@under7artes.com'];
+        && request.auth.token.firebase.sign_in_provider == 'password';
     }
 
     function texto(v, max) {
