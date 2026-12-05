@@ -109,22 +109,22 @@ function AoVivo({ fotos, cfg, url }: { fotos: Foto[]; cfg: ConfigTelao; url: str
         className="papel granulado relative flex flex-col gap-[2.4vh] overflow-hidden px-[3vw] pb-[4vh] pt-[6vh] text-tinta">
         <Spray className="absolute -left-[3vw] top-[46vh] w-[22vw] opacity-60" />
         <Escorrido variante={9} atraso={.5} className="absolute left-0 top-0 h-[30vh] w-[10vw]" />
-        <Pendurado className="absolute right-[1.6vw] top-0 w-[10.5vw]" cabo="h-[56vh]" atraso={.9} />
-        <LogoPremium atraso={.3} className="relative ml-[1.6vw] self-start text-[min(4.4vw,8vh)]" />
+        <Pendurado className="absolute right-[1vw] top-0 w-[9vw]" cabo="h-[58vh]" atraso={.9} />
+        <LogoPremium atraso={.3} className="relative ml-[1.6vw] self-start text-[min(4.9vw,8vh)]" />
         <div className="relative mt-[1vh] flex items-center gap-[1.2vw]">
-          <p className="flex-1 text-[min(1.6vw,3vh)] font-extrabold leading-tight">{cfg.chamada}</p>
+          <p className="flex-1 text-[min(1.85vw,3.1vh)] font-extrabold leading-tight">{cfg.chamada}</p>
           <SeloData atraso={1.2} className="w-[9.5vw] shrink-0 text-[min(1.35vw,2.5vh)]" />
         </div>
         <motion.div initial={{ scale: .6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: -3, opacity: 1 }} transition={{ delay: .8, type: "spring", stiffness: 200, damping: 14 }}
-          className="relative w-[min(16vw,32vh)] shrink-0 rounded-[1.4vw] bg-white p-[1vw] shadow-[1vw_1vw_0_#e8242f]">
+          className="relative w-[min(18vw,34vh)] shrink-0 rounded-[1.4vw] bg-white p-[1vw] shadow-[1vw_1vw_0_#e8242f]">
           {url && <QRCodeSVG value={url} size={512} level="M" fgColor="#0a0a0b" className="h-auto w-full" />}
           <Explosao className="absolute -right-[2vw] -top-[2vw] w-[3.8vw]" />
           <Fita className="absolute -left-[1.4vw] -top-[.9vw] h-[1.8vw] w-[6vw] -rotate-[28deg]" />
         </motion.div>
-        <p className="break-all text-[1.05vw] font-extrabold">{url.replace(/^https?:\/\//, "")}</p>
+        <p className="break-all text-[min(1.3vw,2.2vh)] font-extrabold">{url.replace(/^https?:\/\//, "")}</p>
         <div className="mt-auto flex items-baseline gap-[.8vw]">
           <Contador valor={fotos.length} />
-          <span className="text-[1.3vw] font-extrabold">{fotos.length === 1 ? "foto no telão" : "fotos no telão"}</span>
+          <span className="text-[min(1.5vw,2.6vh)] font-extrabold">{fotos.length === 1 ? "foto no telão" : "fotos no telão"}</span>
         </div>
       </motion.aside>
 
